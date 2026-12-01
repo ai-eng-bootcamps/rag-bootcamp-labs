@@ -28,11 +28,12 @@ module needs.
 
 ragkit.toml
 -----------
-An optional ragkit.toml in the current directory picks both backends, with no
+An optional ragkit.toml in the current directory picks the backends, with no
 auto-detection: unset keys mean offline/mock. The environment variables below
 still override it.
     embedder   = "offline" | "fastembed"
     llm        = "mock" | "ollama" | "claude" | "claude-cli" | "bedrock"
+    reranker   = "offline" | "fastembed"    (Module 5 on)
     cli_app    = "..."      command for a CLI llm option, if not its default
                             (llm = "claude-cli" runs "claude")
 Without the file, ragkit auto-detects as described below.
@@ -91,6 +92,7 @@ CONFIG_FILE = "ragkit.toml"
 CONFIG_CHOICES = {
     "embedder": ("offline", "fastembed"),
     "llm": ("mock", "ollama", "claude", "claude-cli", "bedrock"),
+    "reranker": ("offline", "fastembed"),
 }
 CONFIG_STRINGS = ("cli_app",)  # free-text settings
 
@@ -107,7 +109,7 @@ def _config() -> dict | None:
         return None
     except tomllib.TOMLDecodeError as e:
         raise SystemExit(f"[ragkit] {CONFIG_FILE} is not valid TOML ({e})") from e
-    cfg = {"embedder": "offline", "llm": "mock", "cli_app": None}
+    cfg = {"embedder": "offline", "llm": "mock", "reranker": "offline", "cli_app": None}
     for key, value in data.items():
         if key in CONFIG_STRINGS:
             if not isinstance(value, str) or not value.strip():
@@ -115,7 +117,7 @@ def _config() -> dict | None:
             cfg[key] = value.strip()
             continue
         if key not in CONFIG_CHOICES:
-            raise SystemExit(f"[ragkit] {CONFIG_FILE}: unknown key {key!r}; use embedder, llm or cli_app")
+            raise SystemExit(f"[ragkit] {CONFIG_FILE}: unknown key {key!r}; use embedder, llm, reranker or cli_app")
         if value not in CONFIG_CHOICES[key]:
             choices = ", ".join(f'"{c}"' for c in CONFIG_CHOICES[key])
             raise SystemExit(f"[ragkit] {CONFIG_FILE}: unknown {key} = {value!r}; use one of {choices}")
@@ -658,11 +660,26 @@ def get_reranker(model_name: str | None = None, verbose: bool = True):
     """
     Return a cross-encoder reranker. Prefers sentence-transformers, falls back to
     fastembed, then to an offline lexical reranker so the lab always runs.
+    With a ragkit.toml, its reranker setting decides instead (no fallback).
     """
     name = model_name or RERANK_MODEL_OVERRIDE  # may be None -> backend default
     rr = None
+    source = ""
+    cfg = _config()
     if os.environ.get("RAGKIT_OFFLINE") == "1":
         rr = LexicalReranker()
+    elif cfg is not None:
+        if cfg["reranker"] == "fastembed":
+            try:
+                rr = FastEmbedReranker(name)
+            except Exception as e:
+                raise SystemExit(
+                    f"[ragkit] fastembed could not load the reranker ({e}). Run `uv add fastembed`, "
+                    f'or set reranker = "offline" in {CONFIG_FILE}'
+                ) from e
+        else:
+            rr = LexicalReranker()
+        source = f" (from {CONFIG_FILE})"
     else:
         for backend in (SentenceTransformerReranker, FastEmbedReranker):
             try:
@@ -673,7 +690,7 @@ def get_reranker(model_name: str | None = None, verbose: bool = True):
         if rr is None:
             rr = LexicalReranker()
     if verbose:
-        print(f"[ragkit] reranker: {rr.model_name}", file=sys.stderr)
+        print(f"[ragkit] reranker: {rr.model_name}{source}", file=sys.stderr)
     return rr
 
 

@@ -1,0 +1,16 @@
+# ragkit.toml - which models ragkit uses. The lab's Setup explains each option.
+# These defaults need no downloads and no account.
+
+# Retrieval: "offline" (matches shared words) or "fastembed" (a real embedding model)
+embedder = "offline"
+
+# LLM: "mock" (prints the prompt instead of answering), "ollama", "claude",
+# "claude-cli" or "bedrock"
+llm = "mock"
+
+# Only for an llm option that runs a command-line app (llm = "claude-cli" runs
+# "claude"). Uncomment and change it if yours has another name, e.g. "claude-opus".
+# cli_app = "claude"
+
+# Reranking: "offline" (reorders by shared words) or "fastembed" (a real cross-encoder)
+reranker = "offline"
