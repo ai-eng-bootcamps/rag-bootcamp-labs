@@ -1,0 +1,793 @@
+"""
+ragkit.py — tiny shared helpers for the RAG Bootcamp labs.
+
+Design goals
+------------
+1. FREE + LOCAL by default: no paid API needed, runs on a normal Mac laptop.
+   A Claude API key (or Amazon Bedrock) is an optional upgrade.
+2. PLUGGABLE: the two pieces that depend on your machine/network — the
+   embedding model and the LLM — live here behind a small interface, so the
+   lab code stays focused on RAG logic (chunking, retrieval, ranking, prompts).
+3. ALWAYS RUNS: if the real embedding model or a local LLM isn't available,
+   ragkit falls back to an OFFLINE backend so the code still runs end to end.
+   The offline embedder is NOT semantically smart (see class docstring) — it's
+   there so the pipeline never crashes and can be smoke-tested. Install the real
+   model (see the Setup section in this lab's instructions.md) to see real
+   semantic search.
+
+The main entry points (Module 0 uses these four):
+    load_corpus()         -> list of {id, title, text} dicts
+    get_embedder()        -> an object with .encode(list[str]) -> np.ndarray
+    top_k(query_vec, matrix, k) -> list[(index, score)]
+    get_llm()             -> an object with .generate(prompt, system=None) -> str
+You write top_k() and cosine_sim() yourself in Module 1, and chunk_document() /
+chunk_corpus() in Module 2. get_reranker() arrives in Module 5. load_precomputed()
+(Modules 0 and 1) returns real model vectors for a fixed list of lab texts,
+shipped in data/precomputed/. Each module's download carries the functions that
+module needs.
+
+ragkit.toml
+-----------
+An optional ragkit.toml in the current directory picks both backends, with no
+auto-detection: unset keys mean offline/mock. The environment variables below
+still override it.
+    embedder   = "offline" | "fastembed"
+    llm        = "mock" | "ollama" | "claude" | "claude-cli" | "bedrock"
+    cli_app    = "..."      command for a CLI llm option, if not its default
+                            (llm = "claude-cli" runs "claude")
+Without the file, ragkit auto-detects as described below.
+
+Environment variables
+---------------------
+RAGKIT_OFFLINE=1     hashing embedder, lexical reranker and MockLLM: no downloads,
+                     no network, no cost. An explicit RAGKIT_LLM still wins for
+                     the LLM, so `RAGKIT_OFFLINE=1 RAGKIT_LLM=claude` gives
+                     offline retrieval with real Claude answers.
+RAGKIT_LLM           mock | ollama | claude (alias: anthropic) | bedrock | claude-cli.
+                     Unset: Ollama if reachable, else Claude if ANTHROPIC_API_KEY
+                     is set, else mock. Bedrock and claude-cli are never picked
+                     automatically.
+RAGKIT_CLAUDE_MODEL  Claude model for claude/bedrock (default claude-haiku-5-5;
+                     on Bedrock the "anthropic." prefix is added for you). Use a
+                     current model: older ones such as claude-haiku-4-5 reject
+                     the `effort` setting ragkit sends. For claude-cli it takes
+                     a Claude Code alias (haiku, sonnet, opus) or a full model
+                     ID (default haiku).
+RAGKIT_CLI_APP       command for a CLI llm option instead of its default
+                     (claude-cli runs claude), e.g. claude-opus or a full path.
+RAGKIT_OLLAMA_MODEL  Ollama model (default gemma3:1b); OLLAMA_HOST sets the server.
+RAGKIT_EMBED_MODEL   embedding model (default BAAI/bge-small-en-v1.5). If you set
+                     it and it cannot load, ragkit raises instead of falling back.
+RAGKIT_RERANK_MODEL  reranker model override.
+
+Real-LLM backends with no model download (API calls cost a little per call;
+claude-cli counts against a Claude subscription instead):
+    claude      uv add anthropic; set ANTHROPIC_API_KEY (or run `ant auth login`)
+    bedrock     uv add "anthropic[bedrock]"; AWS credentials and AWS_REGION
+    claude-cli  no API key: uses your Claude subscription through the Claude Code
+                CLI. Install Claude Code and run `claude` once to log in.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tomllib
+from typing import Iterable
+
+import numpy as np
+
+
+# ---------------------------------------------------------------------------
+# ragkit.toml
+# ---------------------------------------------------------------------------
+
+CONFIG_FILE = "ragkit.toml"
+CONFIG_CHOICES = {
+    "embedder": ("offline", "fastembed"),
+    "llm": ("mock", "ollama", "claude", "claude-cli", "bedrock"),
+}
+CONFIG_STRINGS = ("cli_app",)  # free-text settings
+
+
+def _config() -> dict | None:
+    """
+    The settings in ./ragkit.toml, with offline/mock for any key it leaves out,
+    or None when there is no such file (then ragkit auto-detects as before).
+    """
+    try:
+        with open(CONFIG_FILE, "rb") as fh:
+            data = tomllib.load(fh)
+    except FileNotFoundError:
+        return None
+    except tomllib.TOMLDecodeError as e:
+        raise SystemExit(f"[ragkit] {CONFIG_FILE} is not valid TOML ({e})") from e
+    cfg = {"embedder": "offline", "llm": "mock", "cli_app": None}
+    for key, value in data.items():
+        if key in CONFIG_STRINGS:
+            if not isinstance(value, str) or not value.strip():
+                raise SystemExit(f"[ragkit] {CONFIG_FILE}: {key} must be a non-empty string")
+            cfg[key] = value.strip()
+            continue
+        if key not in CONFIG_CHOICES:
+            raise SystemExit(f"[ragkit] {CONFIG_FILE}: unknown key {key!r}; use embedder, llm or cli_app")
+        if value not in CONFIG_CHOICES[key]:
+            choices = ", ".join(f'"{c}"' for c in CONFIG_CHOICES[key])
+            raise SystemExit(f"[ragkit] {CONFIG_FILE}: unknown {key} = {value!r}; use one of {choices}")
+        cfg[key] = value
+    return cfg
+
+
+# ---------------------------------------------------------------------------
+# Embedders
+# ---------------------------------------------------------------------------
+
+# Default embedding model: BAAI/bge-small-en-v1.5 (~130 MB, 384 dims). A modern,
+# widely used sentence-transformers model that is clearly stronger than the older
+# all-MiniLM-L6-v2 (~90 MB) while staying small and fast on a laptop. The name
+# works with both sentence-transformers and fastembed. Bigger/better upgrade
+# (still free/local): "BAAI/bge-base-en-v1.5" (~440 MB, 768 dims). Note: some
+# popular models (e.g. nomic-embed-text, Qwen3-Embedding) need trust_remote_code
+# or query/document prompts that ragkit does not add, so they are not drop-in here.
+DEFAULT_EMBED_MODEL = os.environ.get("RAGKIT_EMBED_MODEL", "BAAI/bge-small-en-v1.5")
+
+# Optional reranker-model override. Leave unset to let each backend use its own
+# default (sentence-transformers: "cross-encoder/ms-marco-MiniLM-L-6-v2";
+# fastembed: "Xenova/ms-marco-MiniLM-L-6-v2" — same model, ~80 MB).
+RERANK_MODEL_OVERRIDE = os.environ.get("RAGKIT_RERANK_MODEL")
+
+
+def _l2_normalize(mat: np.ndarray) -> np.ndarray:
+    """Scale each row to unit length so dot product == cosine similarity."""
+    mat = np.asarray(mat, dtype=np.float32)
+    if mat.ndim == 1:
+        mat = mat[None, :]
+    norms = np.linalg.norm(mat, axis=1, keepdims=True)
+    norms[norms == 0] = 1.0
+    return mat / norms
+
+
+class FastEmbedEmbedder:
+    """
+    Real semantic embeddings via `fastembed` (Qdrant) — a lighter, torch-free
+    ALTERNATIVE to sentence-transformers. get_embedder() prefers
+    sentence-transformers (the industry standard) and falls back to this when it
+    is the only one installed. Uses ONNX, so it installs small and runs fast.
+    """
+
+    def __init__(self, model_name: str = DEFAULT_EMBED_MODEL):
+        from fastembed import TextEmbedding  # lazy import
+
+        self.model_name = model_name
+        self._model = TextEmbedding(model_name=model_name)
+        # embed one probe to learn the dimension
+        probe = next(iter(self._model.embed(["probe"])))
+        self.dim = int(np.asarray(probe).shape[-1])
+
+    def encode(self, texts: Iterable[str]) -> np.ndarray:
+        vecs = list(self._model.embed(list(texts)))
+        return _l2_normalize(np.asarray(vecs, dtype=np.float32))
+
+
+class SentenceTransformerEmbedder:
+    """Real semantic embeddings via the `sentence-transformers` library (uses PyTorch)."""
+
+    def __init__(self, model_name: str = DEFAULT_EMBED_MODEL):
+        from sentence_transformers import SentenceTransformer  # lazy import
+
+        self.model_name = model_name
+        self._model = SentenceTransformer(model_name)
+        self.dim = self._model.get_embedding_dimension()
+
+    def encode(self, texts: Iterable[str]) -> np.ndarray:
+        vecs = self._model.encode(
+            list(texts), normalize_embeddings=True, show_progress_bar=False
+        )
+        return np.asarray(vecs, dtype=np.float32)
+
+
+class HashingEmbedder:
+    """
+    OFFLINE fallback embedder — a "bag of hashed words" vector.
+
+    IMPORTANT: this is a LEXICAL trick, not a semantic model. It maps each word
+    to a bucket by hashing, so texts that share the *same words* look similar,
+    but true synonyms ("car" vs "automobile") do NOT. It exists so the labs run
+    with zero downloads and can be smoke-tested. For real semantic search,
+    install sentence-transformers (see this lab's instructions.md).
+    """
+
+    # Common English words carry little meaning and, worse, cause spurious
+    # "similarity" between unrelated sentences that merely share them. Dropping
+    # them makes the offline stand-in less misleading (it is still not semantic).
+    STOPWORDS = frozenset(
+        "a an the of to in on at is are am be was were do does did i you it we they "
+        "and or but for with without no not this that these those my your our their "
+        "what how when where why who which as by from into out up down over under "
+        "can could should would will may might have has had".split()
+    )
+
+    def __init__(self, dim: int = 384):
+        self.dim = dim
+        self.model_name = f"offline-hashing-{dim}d"
+
+    def _tokens(self, text: str) -> list[str]:
+        return [t for t in re.findall(r"[a-z0-9]+", text.lower()) if t not in self.STOPWORDS]
+
+    def encode(self, texts: Iterable[str]) -> np.ndarray:
+        rows = []
+        for text in texts:
+            v = np.zeros(self.dim, dtype=np.float32)
+            for tok in self._tokens(text):
+                h = int(hashlib.md5(tok.encode()).hexdigest(), 16)
+                v[h % self.dim] += 1.0
+                # a few char-trigrams add a little fuzziness (small weight)
+                for i in range(len(tok) - 2):
+                    tri = tok[i : i + 3]
+                    hh = int(hashlib.md5(tri.encode()).hexdigest(), 16)
+                    v[hh % self.dim] += 0.15
+            rows.append(v)
+        return _l2_normalize(np.vstack(rows)) if rows else np.zeros((0, self.dim), np.float32)
+
+
+class PrecomputedEmbedder:
+    """
+    Real BAAI/bge-small-en-v1.5 vectors for a FIXED list of texts, computed once
+    and shipped in data/precomputed/ (Modules 0 and 1 only). encode() looks each
+    text up exactly and raises LookupError for any other text: it never falls
+    back to another embedder. get_embedder() never returns it.
+    """
+
+    def __init__(self, name: str = "bge-small-en-v1.5"):
+        here = os.path.dirname(os.path.abspath(__file__))
+        base = os.path.join(here, "data", "precomputed", name)
+        if not os.path.exists(base + ".json"):
+            raise FileNotFoundError(
+                f"[ragkit] no precomputed vectors at {base}.json (only the Module 0 and 1 labs ship them)"
+            )
+        with open(base + ".json", encoding="utf-8") as fh:
+            meta = json.load(fh)
+        self._vecs = np.load(base + ".npy")
+        self._row = {t: i for i, t in enumerate(meta["texts"])}
+        self.dim = int(self._vecs.shape[1])
+        self.model_name = f"precomputed:{meta['model']}"
+
+    def encode(self, texts: Iterable[str]) -> np.ndarray:
+        texts = list(texts)
+        unknown = [t for t in texts if t not in self._row]
+        if unknown:
+            raise LookupError(
+                f"[ragkit] no precomputed vector for {unknown[0][:60]!r}: only the "
+                f"{len(self._row)} texts listed in data/precomputed/ have one. Use "
+                "get_embedder() for any other text."
+            )
+        return self._vecs[[self._row[t] for t in texts]]
+
+
+def load_precomputed(verbose: bool = True) -> PrecomputedEmbedder:
+    """Return the precomputed-vector lookup (see PrecomputedEmbedder)."""
+    emb = PrecomputedEmbedder()
+    if verbose:
+        print(f"[ragkit] embedder: {emb.model_name} ({len(emb._row)} fixed texts)", file=sys.stderr)
+    return emb
+
+
+_EMBEDDER = None
+
+
+def get_embedder(model_name: str | None = None, verbose: bool = True):
+    """
+    Return a cached embedder. Uses the real sentence-transformers model unless
+    RAGKIT_OFFLINE=1 is set or the library/model is unavailable, in which case
+    it falls back to the offline HashingEmbedder. A model you asked for by name
+    (model_name or RAGKIT_EMBED_MODEL) that fails to load raises instead.
+    With a ragkit.toml, its embedder setting decides instead (no fallback).
+    """
+    global _EMBEDDER
+    if _EMBEDDER is not None and model_name is None:
+        return _EMBEDDER
+
+    name = model_name or DEFAULT_EMBED_MODEL
+    explicit = bool(model_name or os.environ.get("RAGKIT_EMBED_MODEL"))
+    errors = []
+    emb = None
+    cfg = _config()
+    if os.environ.get("RAGKIT_OFFLINE") == "1":
+        emb = HashingEmbedder()
+        if verbose:
+            print(f"[ragkit] embedder: {emb.model_name} (RAGKIT_OFFLINE=1)", file=sys.stderr)
+    elif cfg is not None:
+        if cfg["embedder"] == "fastembed":
+            try:
+                emb = FastEmbedEmbedder(name)
+            except Exception as e:
+                raise SystemExit(
+                    f"[ragkit] fastembed could not load {name!r} ({e}). Run `uv add fastembed`, "
+                    f'or set embedder = "offline" in {CONFIG_FILE}'
+                ) from e
+        else:
+            emb = HashingEmbedder()
+        if verbose:
+            print(f"[ragkit] embedder: {emb.model_name} (from {CONFIG_FILE})", file=sys.stderr)
+    else:
+        # Prefer sentence-transformers (the industry standard). Fall back to
+        # fastembed (a lighter, torch-free alternative), then to the offline
+        # hashing embedder so labs always run even with no models available.
+        for backend in (SentenceTransformerEmbedder, FastEmbedEmbedder):
+            try:
+                emb = backend(name)
+                if verbose:
+                    print(
+                        f"[ragkit] embedder: {name} via {backend.__name__} (dim={emb.dim})",
+                        file=sys.stderr,
+                    )
+                break
+            except Exception as e:
+                errors.append(f"{backend.__name__}: {e}")
+        if emb is None and explicit:
+            raise RuntimeError(
+                f"[ragkit] could not load embedding model {name!r} ({'; '.join(errors)})"
+            )
+        if emb is None:
+            emb = HashingEmbedder()
+            if verbose:
+                print(
+                    "[ragkit] no embedding model available (library missing or "
+                    f"download blocked); using {emb.model_name}. Install "
+                    "sentence-transformers for real semantic search — see instructions.md.",
+                    file=sys.stderr,
+                )
+    if model_name is None:
+        _EMBEDDER = emb
+    return emb
+
+
+# ---------------------------------------------------------------------------
+# Similarity helpers
+# ---------------------------------------------------------------------------
+
+def cosine_sim(a: np.ndarray, b: np.ndarray) -> float:
+    """Cosine similarity of two 1-D vectors."""
+    a = np.asarray(a, dtype=np.float32)
+    b = np.asarray(b, dtype=np.float32)
+    na, nb = np.linalg.norm(a), np.linalg.norm(b)
+    if na == 0 or nb == 0:
+        return 0.0
+    return float(np.dot(a, b) / (na * nb))
+
+
+def top_k(query_vec: np.ndarray, matrix: np.ndarray, k: int = 5) -> list[tuple[int, float]]:
+    """
+    Brute-force nearest neighbours. Returns [(row_index, score), ...] sorted by
+    descending score. Assumes rows of `matrix` and `query_vec` are normalized
+    (so a dot product is cosine similarity).
+    """
+    query_vec = np.asarray(query_vec, dtype=np.float32).ravel()
+    scores = matrix @ query_vec
+    k = min(k, len(scores))
+    idx = np.argpartition(-scores, k - 1)[:k]
+    idx = idx[np.argsort(-scores[idx])]
+    return [(int(i), float(scores[i])) for i in idx]
+
+
+# ---------------------------------------------------------------------------
+# LLM backends (for the generation half of RAG)
+# ---------------------------------------------------------------------------
+
+class MockLLM:
+    """
+    No real model. Echoes the prompt so retrieval-only labs run with zero setup.
+    Great for inspecting exactly what you send to a model.
+    """
+
+    name = "mock"
+
+    def __init__(self, chosen: bool = False):
+        # chosen: picked in ragkit.toml, so say that rather than "No LLM found".
+        self.intro = (
+            f"Stand-in LLM, not a real model (set llm in {CONFIG_FILE} to use one)." if chosen else
+            "No LLM found (install Ollama or set ANTHROPIC_API_KEY for real answers — see instructions.md)."
+        )
+
+    def generate(self, prompt: str, system: str | None = None) -> str:
+        return (
+            f"[MockLLM] {self.intro} Here is the prompt that WOULD be sent to the model:\n\n"
+            + (f"SYSTEM:\n{system}\n\n" if system else "")
+            + f"PROMPT:\n{prompt}"
+        )
+
+
+class OllamaLLM:
+    """
+    Free, local generation via Ollama (https://ollama.com). Run once:
+        ollama pull gemma3:1b      # or gemma3:270m, llama3.2:1b, qwen2.5:1.5b
+    Then Ollama serves a simple local HTTP API on http://localhost:11434.
+    """
+
+    def __init__(self, model: str | None = None, host: str | None = None):
+        # gemma3:1b is ~815 MB and runs on a modest laptop. Even smaller:
+        # gemma3:270m (~292 MB). Alternatives: llama3.2:1b, qwen2.5:1.5b.
+        self.model = model or os.environ.get("RAGKIT_OLLAMA_MODEL", "gemma3:1b")
+        self.host = (host or os.environ.get("OLLAMA_HOST", "http://localhost:11434")).rstrip("/")
+        self.name = f"ollama:{self.model}"
+
+    def generate(self, prompt: str, system: str | None = None) -> str:
+        import urllib.error
+        import urllib.request
+
+        payload = {
+            "model": self.model,
+            "prompt": prompt,
+            "system": system or "",
+            "stream": False,
+        }
+        req = urllib.request.Request(
+            f"{self.host}/api/generate",
+            data=json.dumps(payload).encode(),
+            headers={"Content-Type": "application/json"},
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=120) as resp:
+                return json.loads(resp.read())["response"].strip()
+        except urllib.error.URLError as e:  # server down (or model missing: HTTP 404)
+            from_file = os.path.exists(CONFIG_FILE) and not os.environ.get("RAGKIT_LLM")
+            undo = f'set llm = "mock" in {CONFIG_FILE}' if from_file else "drop RAGKIT_LLM=ollama"
+            raise SystemExit(
+                f"[ragkit] Ollama request to {self.host} failed ({e.reason}). Start Ollama "
+                f"(`ollama serve`) and pull the model (`ollama pull {self.model}`), or {undo} "
+                "to run offline."
+            ) from e
+
+
+class AnthropicLLM:
+    """
+    OPTIONAL upgrade - NOT required for this bootcamp. Uses Claude (paid, no
+    model download) via the Anthropic API or, with bedrock=True, Amazon Bedrock.
+      Claude API: uv add anthropic; set ANTHROPIC_API_KEY or run `ant auth login`.
+      Bedrock:    uv add "anthropic[bedrock]"; AWS credentials and AWS_REGION.
+    Model: RAGKIT_CLAUDE_MODEL (default claude-haiku-5-5).
+    """
+
+    def __init__(self, bedrock: bool = False):
+        model = os.environ.get("RAGKIT_CLAUDE_MODEL", "claude-haiku-5-5")
+        if bedrock:
+            self.hint = 'uv add "anthropic[bedrock]", configure AWS credentials, set AWS_REGION'
+        else:
+            self.hint = "uv add anthropic, then set ANTHROPIC_API_KEY or run `ant auth login`"
+        try:
+            import anthropic  # lazy import
+
+            if bedrock:
+                region = os.environ.get("AWS_REGION") or os.environ.get("AWS_DEFAULT_REGION")
+                if not region:
+                    raise RuntimeError("no AWS region set")
+                if not model.startswith("anthropic."):
+                    model = "anthropic." + model
+                self.client = anthropic.AnthropicBedrockMantle(aws_region=region)
+            else:
+                self.client = anthropic.Anthropic()
+        except Exception as e:
+            raise SystemExit(f"[ragkit] Claude backend unavailable ({e}). {self.hint}") from e
+        self.model = model
+        self.name = f"{'bedrock' if bedrock else 'claude'}:{model}"
+
+    def generate(self, prompt: str, system: str | None = None) -> str:
+        try:
+            resp = self.client.messages.create(
+                model=self.model,
+                max_tokens=4096,  # thinking shares this budget; keep it roomy
+                output_config={"effort": "low"},  # short grounded answers
+                system=system or "",
+                messages=[{"role": "user", "content": prompt}],
+            )
+        except Exception as e:  # missing or bad credentials only surface here, on the first call
+            raise SystemExit(f"[ragkit] Claude request failed ({e}). {self.hint}") from e
+        if resp.stop_reason == "refusal":
+            category = resp.stop_details.category if resp.stop_details else None
+            return f"[ragkit] model declined: {category or 'no category given'}"
+        return "".join(b.text for b in resp.content if b.type == "text").strip()
+
+
+class ClaudeCLILLM:
+    """
+    OPTIONAL upgrade - NOT required for this bootcamp. Uses Claude through the
+    Claude Code CLI (`claude -p`), billed to your Claude subscription (Pro/Max)
+    instead of API credits: install Claude Code, run `claude` once to log in.
+    Model: RAGKIT_CLAUDE_MODEL as a CLI alias (haiku, sonnet, opus) or full ID.
+    command: the program that starts Claude Code, a name on PATH or a full path
+    (cli_app in ragkit.toml, or RAGKIT_CLI_APP; default claude).
+    """
+
+    def __init__(self, command: str = "claude"):
+        self.hint = (f"Install (or update) Claude Code, then run `{command}` once to log in; "
+                     f"if it starts under another name, set cli_app in {CONFIG_FILE}")
+        self.exe = shutil.which(command)
+        if not self.exe:
+            raise SystemExit(f"[ragkit] Claude Code CLI unavailable (`{command}` not found on PATH). {self.hint}")
+        self.model = os.environ.get("RAGKIT_CLAUDE_MODEL", "haiku")
+        self.name = f"claude-cli:{self.model}" + (f" via {command}" if command != "claude" else "")
+
+    def generate(self, prompt: str, system: str | None = None) -> str:
+        # --tools "" turns off the CLI's tools. --safe-mode skips your CLAUDE.md
+        # files, hooks, plugins and MCP servers but keeps your login. Always pass
+        # --system-prompt: without it the CLI uses its own coding-agent prompt.
+        # The prompt goes on stdin.
+        cmd = [self.exe, "-p", "--model", self.model, "--tools", "", "--safe-mode",
+               "--no-session-persistence", "--system-prompt", system or ""]
+        try:
+            out = subprocess.run(cmd, input=prompt, capture_output=True, encoding="utf-8", timeout=300)
+        except subprocess.TimeoutExpired as e:
+            raise SystemExit(f"[ragkit] Claude Code CLI timed out after {e.timeout}s") from e
+        if out.returncode != 0:
+            detail = (out.stderr or out.stdout).strip()[-300:] or f"exit code {out.returncode}"
+            raise SystemExit(f"[ragkit] Claude Code CLI failed ({detail}). {self.hint}")
+        return out.stdout.strip()
+
+
+_LLM = None
+
+
+def get_llm(verbose: bool = True):
+    """
+    Return a cached LLM backend, preferring free/local options:
+      1. Ollama, if a server is reachable (free, local - recommended).
+      2. Claude API, only if ANTHROPIC_API_KEY is set (optional, paid).
+      3. MockLLM, which just echoes the prompt (zero setup).
+    Force one with RAGKIT_LLM = mock | ollama | claude (alias anthropic) | bedrock
+    | claude-cli. RAGKIT_OFFLINE=1 means mock unless RAGKIT_LLM is set. Bedrock
+    and claude-cli are never auto-selected. With neither variable set, a
+    ragkit.toml's llm setting decides instead (no auto-detection).
+    """
+    global _LLM
+    if _LLM is not None:
+        return _LLM
+
+    cfg = _config()
+    choice = os.environ.get("RAGKIT_LLM", "").lower()
+    if not choice and os.environ.get("RAGKIT_OFFLINE") == "1":
+        choice = "mock"
+    from_file = not choice and cfg is not None
+    if from_file:
+        choice = cfg["llm"]
+
+    def announce(llm):
+        if verbose:
+            note = {AnthropicLLM: "paid API", ClaudeCLILLM: "uses your Claude subscription"}.get(type(llm))
+            extra = "; ".join(n for n in (note, f"from {CONFIG_FILE}" if from_file else None) if n)
+            print(f"[ragkit] llm: {llm.name}" + (f" ({extra})" if extra else ""), file=sys.stderr)
+        return llm
+
+    if choice == "mock":
+        _LLM = announce(MockLLM(chosen=from_file))
+    elif choice in ("claude", "anthropic"):
+        _LLM = announce(AnthropicLLM())
+    elif choice == "bedrock":
+        _LLM = announce(AnthropicLLM(bedrock=True))
+    elif choice == "claude-cli":
+        command = os.environ.get("RAGKIT_CLI_APP") or (cfg or {}).get("cli_app") or "claude"
+        _LLM = announce(ClaudeCLILLM(command))
+    elif choice == "ollama":
+        _LLM = announce(OllamaLLM())
+    elif choice:
+        raise ValueError(f"[ragkit] unknown RAGKIT_LLM={choice!r}; use mock, ollama, claude, bedrock or claude-cli")
+    else:
+        # auto-detect: try Ollama, then Anthropic key, else mock
+        if _ollama_up():
+            _LLM = announce(OllamaLLM())
+        elif os.environ.get("ANTHROPIC_API_KEY"):
+            try:
+                _LLM = announce(AnthropicLLM())
+            except SystemExit as e:  # e.g. anthropic not installed: fall back to mock
+                if verbose:
+                    print(e, file=sys.stderr)
+                _LLM = announce(MockLLM())
+        else:
+            _LLM = announce(MockLLM())
+    return _LLM
+
+
+def _ollama_up() -> bool:
+    import urllib.request
+
+    host = os.environ.get("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
+    try:
+        urllib.request.urlopen(host + "/api/tags", timeout=1.5)
+        return True
+    except Exception:
+        return False
+
+
+# ---------------------------------------------------------------------------
+# Reranker (used in the "better retrieval" lab)
+# ---------------------------------------------------------------------------
+
+class SentenceTransformerReranker:
+    """Cross-encoder reranker via sentence-transformers (the industry standard)."""
+
+    def __init__(self, model_name: str | None = None):
+        from sentence_transformers import CrossEncoder  # lazy import
+
+        self.model_name = model_name or "cross-encoder/ms-marco-MiniLM-L-6-v2"
+        self._model = CrossEncoder(self.model_name)
+
+    def scores(self, query: str, documents: list[str]) -> list[float]:
+        pairs = [[query, d] for d in documents]
+        return [float(s) for s in self._model.predict(pairs)]
+
+
+class FastEmbedReranker:
+    """Cross-encoder reranker via fastembed (ONNX, no torch) — lighter alternative."""
+
+    def __init__(self, model_name: str | None = None):
+        from fastembed.rerank.cross_encoder import TextCrossEncoder  # lazy import
+
+        self.model_name = model_name or "Xenova/ms-marco-MiniLM-L-6-v2"
+        self._model = TextCrossEncoder(model_name=self.model_name)
+
+    def scores(self, query: str, documents: list[str]) -> list[float]:
+        return [float(s) for s in self._model.rerank(query, documents)]
+
+
+class LexicalReranker:
+    """
+    OFFLINE fallback reranker — scores by word overlap between query and doc.
+    Not a real cross-encoder, but lets the reranking lab run with no download.
+    """
+
+    model_name = "offline-lexical-overlap"
+
+    def scores(self, query: str, documents: list[str]) -> list[float]:
+        q = set(re.findall(r"[a-z0-9]+", query.lower()))
+        out = []
+        for d in documents:
+            words = re.findall(r"[a-z0-9]+", d.lower())
+            if not words:
+                out.append(0.0)
+                continue
+            hits = sum(1 for w in words if w in q)
+            out.append(hits / (len(words) ** 0.5))
+        return out
+
+
+def get_reranker(model_name: str | None = None, verbose: bool = True):
+    """
+    Return a cross-encoder reranker. Prefers sentence-transformers, falls back to
+    fastembed, then to an offline lexical reranker so the lab always runs.
+    """
+    name = model_name or RERANK_MODEL_OVERRIDE  # may be None -> backend default
+    rr = None
+    if os.environ.get("RAGKIT_OFFLINE") == "1":
+        rr = LexicalReranker()
+    else:
+        for backend in (SentenceTransformerReranker, FastEmbedReranker):
+            try:
+                rr = backend(name)
+                break
+            except Exception:
+                continue
+        if rr is None:
+            rr = LexicalReranker()
+    if verbose:
+        print(f"[ragkit] reranker: {rr.model_name}", file=sys.stderr)
+    return rr
+
+
+# ---------------------------------------------------------------------------
+# Chunking (Module 2 builds these by hand; later labs reuse this helper)
+# ---------------------------------------------------------------------------
+
+def chunk_document(text: str, size: int = 1200, overlap: int = 180) -> list[str]:
+    """
+    Recursive-character chunking: split on the largest natural boundary that
+    keeps pieces under `size` (paragraphs -> lines -> sentences -> words), then
+    add `overlap` characters from the previous chunk. Sizes are in characters
+    (~4 chars per token).
+
+    The default size (1200 chars ~= 300 tokens) is intentionally SMALLER than
+    the ~1600-2000 chars (~400-512 tokens) recommended for real documents,
+    because the sample-corpus documents are short and we want each to split
+    into a few chunks for the demos. On real documents, prefer the larger size.
+    """
+    separators = ["\n\n", "\n", ". ", " "]
+
+    def split(t: str, seps: list[str]) -> list[str]:
+        if len(t) <= size or not seps:
+            return [t]
+        sep, rest = seps[0], seps[1:]
+        parts = t.split(sep)
+        out, buf = [], []
+        buflen = 0
+        for part in parts:
+            add = len(part) + (len(sep) if buf else 0)
+            if buf and buflen + add > size:
+                out.append(sep.join(buf))       # rejoin with sep, no trailing sep
+                buf, buflen = [], 0
+            if len(part) > size:                # a single part too big: go finer
+                if buf:
+                    out.append(sep.join(buf))
+                    buf, buflen = [], 0
+                out.extend(split(part, rest))
+            else:
+                buf.append(part)
+                buflen += add
+        if buf:
+            out.append(sep.join(buf))
+        return out
+
+    raw = [c.strip() for c in split(text, separators) if c.strip()]
+    chunks = []
+    for i, c in enumerate(raw):
+        if i > 0 and overlap:
+            c = raw[i - 1][-overlap:] + " " + c
+        chunks.append(c)
+    return chunks
+
+
+def chunk_corpus(docs: list[dict] | None = None, size: int = 1200, overlap: int = 180) -> list[dict]:
+    """
+    Chunk every document in the corpus. Returns a list of chunk dicts:
+    {id, source, title, pos, text} — carrying metadata for citations/filtering.
+    """
+    docs = docs if docs is not None else load_corpus()
+    out = []
+    for d in docs:
+        pieces = chunk_document(d["text"], size=size, overlap=overlap)
+        for pos, text in enumerate(pieces):
+            out.append(
+                {
+                    "id": f"{d['id']}#{pos}",
+                    "source": d["id"],
+                    "title": d["title"],
+                    "pos": pos,
+                    "text": text,
+                }
+            )
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Tiny corpus loader used by several labs
+# ---------------------------------------------------------------------------
+
+def load_corpus(path: str | None = None) -> list[dict]:
+    """
+    Load the sample corpus (one dict per document: {id, title, text}).
+    Defaults to data/corpus/*.md relative to this file.
+    """
+    import glob
+
+    if path is None:
+        here = os.path.dirname(os.path.abspath(__file__))
+        path = os.path.join(here, "data", "corpus")
+    docs = []
+    for fp in sorted(glob.glob(os.path.join(path, "*.md"))):
+        with open(fp, encoding="utf-8") as fh:
+            text = fh.read()
+        title = os.path.splitext(os.path.basename(fp))[0]
+        first = text.strip().splitlines()[0] if text.strip() else title
+        docs.append(
+            {
+                "id": os.path.basename(fp),
+                "title": first.lstrip("# ").strip() or title,
+                "text": text,
+            }
+        )
+    return docs
+
+
+if __name__ == "__main__":
+    # Quick self-test: `uv run python ragkit.py`
+    emb = get_embedder()
+    m = emb.encode(["the cat sat on the mat", "a kitten rests on a rug", "quantum field theory"])
+    print("embedding matrix shape:", m.shape)
+    print("cat vs kitten :", round(cosine_sim(m[0], m[1]), 3))
+    print("cat vs quantum:", round(cosine_sim(m[0], m[2]), 3))
+    if "offline" in emb.model_name:
+        print("(offline lexical stand-in — numbers near 0 are expected; install "
+              "sentence-transformers for meaningful semantic similarity)")
+    print("llm backend   :", get_llm().name)
