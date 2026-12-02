@@ -4,4 +4,5 @@ __pycache__/
 *.pyc
 chroma_db/
 .env
+uv.lock
 .DS_Store
