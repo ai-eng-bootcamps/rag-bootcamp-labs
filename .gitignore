@@ -5,4 +5,6 @@ __pycache__/
 chroma_db/
 .env
 uv.lock
+ragkit.local.toml
+.ragkit_cache/
 .DS_Store

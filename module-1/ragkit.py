@@ -3,8 +3,8 @@ ragkit.py — tiny shared helpers for the RAG Bootcamp labs.
 
 Design goals
 ------------
-1. FREE + LOCAL by default: no paid API needed, runs on a normal Mac laptop.
-   A Claude API key (or Amazon Bedrock) is an optional upgrade.
+1. FREE by default: Module 0 runs on Gemini's free API tier; Modules 1-10 still
+   default to local stand-ins (until they move to the Module 0 setup).
 2. PLUGGABLE: the two pieces that depend on your machine/network — the
    embedding model and the LLM — live here behind a small interface, so the
    lab code stays focused on RAG logic (chunking, retrieval, ranking, prompts).
@@ -22,15 +22,29 @@ The main entry points (Module 0 uses these four):
     get_llm()             -> an object with .generate(prompt, system=None) -> str
 You write top_k() and cosine_sim() yourself in Module 1, and chunk_document() /
 chunk_corpus() in Module 2. get_reranker() arrives in Module 5. load_precomputed()
-(Modules 0 and 1) returns real model vectors for a fixed list of lab texts,
+(Module 1) returns real model vectors for a fixed list of lab texts,
 shipped in data/precomputed/. Each module's download carries the functions that
 module needs.
 
 ragkit.toml
 -----------
-An optional ragkit.toml in the current directory picks the backends, with no
-auto-detection: unset keys mean offline/mock. The environment variables below
-still override it.
+An optional ragkit.toml in the current directory picks the models, with no
+auto-detection. It comes in two layouts.
+
+Model setup (Module 0): an [llm] and an [embedding] table. Any provider with an
+OpenAI-compatible API works (Gemini, OpenAI, Claude, Ollama, ...); the API key
+goes in ragkit.local.toml (api_key = "..."), which git ignores.
+    [llm]
+    type = "api"                  base_url = "...", model = "..."
+    type = "cli"                  command = "app --flags", prompt_arg = "-p" (or "")
+                                  runs: command prompt_arg "<system + prompt>"
+    [embedding]
+    type = "api"                  model = "..."; base_url defaults to [llm]'s
+    type = "fastembed"            model = "...", runs on your machine
+RAGKIT_OFFLINE=1 (authoring and CI only) still swaps in the offline stand-ins.
+
+Legacy layout (Modules 1-10): unset keys mean offline/mock. The environment
+variables below still override it.
     embedder   = "offline" | "fastembed"
     llm        = "mock" | "ollama" | "claude" | "claude-cli" | "bedrock"
     reranker   = "offline" | "fastembed"    (Module 5 on)
@@ -75,6 +89,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -89,6 +104,7 @@ import numpy as np
 # ---------------------------------------------------------------------------
 
 CONFIG_FILE = "ragkit.toml"
+LOCAL_FILE = "ragkit.local.toml"  # holds api_key; listed in the labs' .gitignore
 CONFIG_CHOICES = {
     "embedder": ("offline", "fastembed"),
     "llm": ("mock", "ollama", "claude", "claude-cli", "bedrock"),
@@ -109,6 +125,8 @@ def _config() -> dict | None:
         return None
     except tomllib.TOMLDecodeError as e:
         raise SystemExit(f"[ragkit] {CONFIG_FILE} is not valid TOML ({e})") from e
+    if isinstance(data.get("llm"), dict) or "embedding" in data:
+        return _model_config(data)
     cfg = {"embedder": "offline", "llm": "mock", "reranker": "offline", "cli_app": None}
     for key, value in data.items():
         if key in CONFIG_STRINGS:
@@ -123,6 +141,98 @@ def _config() -> dict | None:
             raise SystemExit(f"[ragkit] {CONFIG_FILE}: unknown {key} = {value!r}; use one of {choices}")
         cfg[key] = value
     return cfg
+
+
+MODEL_TYPES = {"llm": ("api", "cli"), "embedding": ("api", "fastembed")}
+MODEL_KEYS = {
+    ("llm", "api"): ("base_url", "model"),
+    ("llm", "cli"): ("command", "prompt_arg"),
+    ("embedding", "api"): ("model", "base_url"),
+    ("embedding", "fastembed"): ("model",),
+}
+OPTIONAL_KEYS = {"prompt_arg", "base_url"}  # prompt_arg may be ""; embedding base_url defaults to [llm]'s
+
+
+def _model_config(data: dict) -> dict:
+    """Validate the [llm] / [embedding] layout; returns {"llm": {...}, "embedding": {...}}."""
+    unknown = set(data) - set(MODEL_TYPES)
+    if unknown:
+        raise SystemExit(f"[ragkit] {CONFIG_FILE}: unknown setting {sorted(unknown)[0]!r}; use the [llm] and [embedding] sections")
+    cfg = {}
+    for section, types in MODEL_TYPES.items():
+        table = data.get(section)
+        if not isinstance(table, dict):
+            raise SystemExit(f"[ragkit] {CONFIG_FILE}: missing the [{section}] section; see the lab's Setup")
+        kind = table.get("type")
+        if kind not in types:
+            choices = " or ".join(f'"{t}"' for t in types)
+            raise SystemExit(f"[ragkit] {CONFIG_FILE}: [{section}] type must be {choices}, not {kind!r}")
+        allowed = MODEL_KEYS[section, kind]
+        for key, value in table.items():
+            if key != "type" and key not in allowed:
+                raise SystemExit(f"[ragkit] {CONFIG_FILE}: [{section}] {key} does not apply to type = \"{kind}\"")
+            if key != "type" and not isinstance(value, str):
+                raise SystemExit(f"[ragkit] {CONFIG_FILE}: [{section}] {key} must be a string in quotes")
+        for key in allowed:
+            if key not in OPTIONAL_KEYS and not table.get(key, "").strip():
+                raise SystemExit(f"[ragkit] {CONFIG_FILE}: [{section}] needs {key} = \"...\"")
+        cfg[section] = {k: v.strip() for k, v in table.items()}
+    emb = cfg["embedding"]
+    if emb["type"] == "api" and not emb.get("base_url"):
+        if cfg["llm"]["type"] != "api":
+            raise SystemExit(f'[ragkit] {CONFIG_FILE}: [embedding] type = "api" needs base_url = "..." when the LLM is not an API')
+        emb["base_url"] = cfg["llm"]["base_url"]
+    return cfg
+
+
+def _api_key(base_url: str) -> str:
+    """The api_key from ragkit.local.toml. A server on this machine (Ollama) may need none."""
+    try:
+        with open(LOCAL_FILE, "rb") as fh:
+            key = tomllib.load(fh).get("api_key", "")
+    except FileNotFoundError:
+        key = ""
+    except tomllib.TOMLDecodeError as e:
+        raise SystemExit(f'[ragkit] {LOCAL_FILE} is not valid TOML ({e}). It should hold one line: api_key = "your-key"') from e
+    if isinstance(key, str) and key.strip() and key.strip() != "paste-your-key-here":
+        return key.strip()
+    if re.match(r"https?://(localhost|127\.0\.0\.1)[:/]", base_url):
+        return "none"
+    raise SystemExit(
+        f'[ragkit] no API key: create {LOCAL_FILE} next to {CONFIG_FILE} holding api_key = "your-key" '
+        "(see the lab's Setup)"
+    )
+
+
+def _openai_client(base_url: str):
+    try:
+        from openai import OpenAI  # lazy import
+    except ImportError as e:
+        raise SystemExit("[ragkit] the openai package is missing: run `uv sync` in the lab folder") from e
+    return OpenAI(base_url=base_url, api_key=_api_key(base_url), timeout=60, max_retries=2)
+
+
+def _api_call(fn, model: str, base_url: str):
+    """Run one API request; turn the usual failures into a one-line fix."""
+    import openai
+
+    try:
+        return fn()
+    except (openai.AuthenticationError, openai.PermissionDeniedError) as e:
+        raise SystemExit(f"[ragkit] the API rejected your key ({e.status_code}): check api_key in {LOCAL_FILE}") from e
+    except openai.RateLimitError as e:
+        raise SystemExit(
+            f"[ragkit] rate limit reached for {model}. On a free tier, wait a minute and run again; "
+            "if it persists, the daily limit is used up until it resets"
+        ) from e
+    except openai.NotFoundError as e:
+        raise SystemExit(f"[ragkit] model {model!r} not found at {base_url}: check its name in {CONFIG_FILE}") from e
+    except openai.APIConnectionError as e:  # includes timeouts
+        raise SystemExit(f"[ragkit] could not reach {base_url} ({e}): check base_url in {CONFIG_FILE} and your connection") from e
+    except openai.APIStatusError as e:
+        if "api key" in str(e).lower():  # Gemini answers a bad key with 400
+            raise SystemExit(f"[ragkit] the API rejected your key: check api_key in {LOCAL_FILE}") from e
+        raise SystemExit(f"[ragkit] {model} request failed ({e.status_code}): {str(e)[:300]}") from e
 
 
 # ---------------------------------------------------------------------------
@@ -193,6 +303,52 @@ class SentenceTransformerEmbedder:
         return np.asarray(vecs, dtype=np.float32)
 
 
+class APIEmbedder:
+    """
+    Embeddings from any OpenAI-compatible API (Gemini, OpenAI, Ollama, ...).
+    Every vector is saved in .ragkit_cache/, so a re-run only sends texts it has
+    not embedded before: free tiers limit how many texts you embed per minute.
+    """
+
+    BATCH = 50  # texts per request
+    CACHE_DIR = ".ragkit_cache"
+
+    def __init__(self, base_url: str, model: str):
+        self.base_url, self.model_name = base_url, model
+        self.client = _openai_client(base_url)
+        self.dim = None  # known after the first encode()
+        tag = hashlib.sha256(f"{base_url}|{model}".encode()).hexdigest()[:12]
+        self._cache_file = os.path.join(self.CACHE_DIR, f"{re.sub(r'[^A-Za-z0-9.-]', '_', model)}-{tag}.npz")
+        self._cache = {}
+        if os.path.exists(self._cache_file):
+            with np.load(self._cache_file) as data:
+                self._cache = dict(zip(data["texts"].tolist(), data["vecs"]))
+
+    def encode(self, texts: Iterable[str]) -> np.ndarray:
+        texts = list(texts)
+        new = [t for t in dict.fromkeys(texts) if t not in self._cache]
+        for i in range(0, len(new), self.BATCH):
+            part = new[i : i + self.BATCH]
+            resp = _api_call(lambda: self.client.embeddings.create(model=self.model_name, input=part),
+                             self.model_name, self.base_url)
+            if len(resp.data) != len(part):
+                raise SystemExit(f"[ragkit] {self.model_name} returned {len(resp.data)} vectors for {len(part)} texts")
+            self._cache.update(zip(part, _l2_normalize(np.asarray([d.embedding for d in resp.data], np.float32))))
+        if new:
+            self._save()
+        if not texts:
+            return np.zeros((0, self.dim or 0), np.float32)
+        out = np.vstack([self._cache[t] for t in texts])
+        self.dim = out.shape[1]
+        return out
+
+    def _save(self):
+        os.makedirs(self.CACHE_DIR, exist_ok=True)
+        tmp = self._cache_file[: -len(".npz")] + ".tmp.npz"
+        np.savez(tmp, texts=np.array(list(self._cache)), vecs=np.vstack(list(self._cache.values())))
+        os.replace(tmp, self._cache_file)
+
+
 class HashingEmbedder:
     """
     OFFLINE fallback embedder — a "bag of hashed words" vector.
@@ -240,7 +396,7 @@ class HashingEmbedder:
 class PrecomputedEmbedder:
     """
     Real BAAI/bge-small-en-v1.5 vectors for a FIXED list of texts, computed once
-    and shipped in data/precomputed/ (Modules 0 and 1 only). encode() looks each
+    and shipped in data/precomputed/ (Module 1 only). encode() looks each
     text up exactly and raises LookupError for any other text: it never falls
     back to another embedder. get_embedder() never returns it.
     """
@@ -250,7 +406,7 @@ class PrecomputedEmbedder:
         base = os.path.join(here, "data", "precomputed", name)
         if not os.path.exists(base + ".json"):
             raise FileNotFoundError(
-                f"[ragkit] no precomputed vectors at {base}.json (only the Module 0 and 1 labs ship them)"
+                f"[ragkit] no precomputed vectors at {base}.json (only the Module 1 lab ships them)"
             )
         with open(base + ".json", encoding="utf-8") as fh:
             meta = json.load(fh)
@@ -303,6 +459,21 @@ def get_embedder(model_name: str | None = None, verbose: bool = True):
         emb = HashingEmbedder()
         if verbose:
             print(f"[ragkit] embedder: {emb.model_name} (RAGKIT_OFFLINE=1)", file=sys.stderr)
+    elif cfg is not None and "embedding" in cfg:
+        e = cfg["embedding"]
+        if e["type"] == "api":
+            emb, how = APIEmbedder(e["base_url"], e["model"]), "API"
+        else:
+            try:
+                emb = FastEmbedEmbedder(e["model"])
+            except Exception as err:
+                raise SystemExit(
+                    f"[ragkit] fastembed could not load {e['model']!r} ({err}). Run `uv add fastembed`, "
+                    f"and check the model name in {CONFIG_FILE}"
+                ) from err
+            how = "fastembed, on this machine"
+        if verbose:
+            print(f"[ragkit] embedder: {emb.model_name} ({how}, from {CONFIG_FILE})", file=sys.stderr)
     elif cfg is not None:
         if cfg["embedder"] == "fastembed":
             try:
@@ -538,6 +709,48 @@ class ClaudeCLILLM:
         return out.stdout.strip()
 
 
+class APILLM:
+    """Any chat model behind an OpenAI-compatible API (Gemini, OpenAI, Claude, Ollama, ...)."""
+
+    def __init__(self, base_url: str, model: str):
+        self.base_url, self.model = base_url, model
+        self.client = _openai_client(base_url)
+        self.name = model
+
+    def generate(self, prompt: str, system: str | None = None) -> str:
+        messages = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": prompt}]
+        resp = _api_call(lambda: self.client.chat.completions.create(model=self.model, messages=messages),
+                         self.model, self.base_url)
+        return (resp.choices[0].message.content or "").strip()
+
+
+class CLILLM:
+    """
+    Any command-line app that answers one prompt and exits, e.g. `claude -p "..."`.
+    Runs: command [prompt_arg] "<system>\n\n<prompt>" and returns what it prints.
+    """
+
+    def __init__(self, command: str, prompt_arg: str = ""):
+        self.argv = shlex.split(command)
+        exe = shutil.which(self.argv[0]) if self.argv else None
+        if not exe:
+            raise SystemExit(f"[ragkit] `{command}` not found: install the app, or fix command in {CONFIG_FILE}")
+        self.argv[0] = exe  # the full path also finds Windows .cmd launchers
+        self.prompt_arg, self.name = prompt_arg, command
+
+    def generate(self, prompt: str, system: str | None = None) -> str:
+        text = f"{system}\n\n{prompt}" if system else prompt
+        cmd = self.argv + ([self.prompt_arg] if self.prompt_arg else []) + [text]
+        try:
+            out = subprocess.run(cmd, capture_output=True, encoding="utf-8", timeout=300, stdin=subprocess.DEVNULL)
+        except subprocess.TimeoutExpired as e:
+            raise SystemExit(f"[ragkit] `{self.name}` timed out after {e.timeout}s") from e
+        if out.returncode != 0:
+            detail = (out.stderr or out.stdout).strip()[-300:] or f"exit code {out.returncode}"
+            raise SystemExit(f"[ragkit] `{self.name}` failed ({detail}). Run it once on its own to sign in")
+        return out.stdout.strip()
+
+
 _LLM = None
 
 
@@ -560,6 +773,15 @@ def get_llm(verbose: bool = True):
     choice = os.environ.get("RAGKIT_LLM", "").lower()
     if not choice and os.environ.get("RAGKIT_OFFLINE") == "1":
         choice = "mock"
+    if not choice and cfg is not None and "embedding" in cfg:
+        c = cfg["llm"]
+        if c["type"] == "api":
+            _LLM, how = APILLM(c["base_url"], c["model"]), "API"
+        else:
+            _LLM, how = CLILLM(c["command"], c.get("prompt_arg", "")), "command-line app"
+        if verbose:
+            print(f"[ragkit] llm: {_LLM.name} ({how}, from {CONFIG_FILE})", file=sys.stderr)
+        return _LLM
     from_file = not choice and cfg is not None
     if from_file:
         choice = cfg["llm"]
