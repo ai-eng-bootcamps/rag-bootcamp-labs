@@ -3,7 +3,7 @@ ragkit.py — tiny shared helpers for the RAG Bootcamp labs.
 
 Design goals
 ------------
-1. FREE by default: Modules 0-1 run on Gemini's free API tier; Modules 2-10
+1. FREE by default: Modules 0-2 run on Gemini's free API tier; Modules 3-10
    still default to local stand-ins (until they move to the Module 0 setup).
 2. PLUGGABLE: the two pieces that depend on your machine/network — the
    embedding model and the LLM — live here behind a small interface, so the
@@ -29,7 +29,7 @@ ragkit.toml
 An optional ragkit.toml in the current directory picks the models, with no
 auto-detection. It comes in two layouts.
 
-Model setup (Modules 0-1): an [llm] and/or an [embedding] table, as the lab
+Model setup (Modules 0-2): an [llm] and/or an [embedding] table, as the lab
 needs. Any provider with an
 OpenAI-compatible API works (Gemini, OpenAI, Claude, Ollama, ...); the API key
 goes in ragkit.local.toml (api_key = "..."), which git ignores: in the lab folder,
@@ -43,7 +43,7 @@ or once in the folder above it (the labs clone), shared by every module.
     type = "fastembed"            model = "...", runs on your machine
 RAGKIT_OFFLINE=1 (authoring and CI only) still swaps in the offline stand-ins.
 
-Legacy layout (Modules 2-10): unset keys mean offline/mock. The environment
+Legacy layout (Modules 3-10): unset keys mean offline/mock. The environment
 variables below still override it.
     embedder   = "offline" | "fastembed"
     llm        = "mock" | "ollama" | "claude" | "claude-cli" | "bedrock"
