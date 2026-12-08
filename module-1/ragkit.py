@@ -3,8 +3,8 @@ ragkit.py — tiny shared helpers for the RAG Bootcamp labs.
 
 Design goals
 ------------
-1. FREE by default: Module 0 runs on Gemini's free API tier; Modules 1-10 still
-   default to local stand-ins (until they move to the Module 0 setup).
+1. FREE by default: Modules 0-1 run on Gemini's free API tier; Modules 2-10
+   still default to local stand-ins (until they move to the Module 0 setup).
 2. PLUGGABLE: the two pieces that depend on your machine/network — the
    embedding model and the LLM — live here behind a small interface, so the
    lab code stays focused on RAG logic (chunking, retrieval, ranking, prompts).
@@ -21,19 +21,19 @@ The main entry points (Module 0 uses these four):
     top_k(query_vec, matrix, k) -> list[(index, score)]
     get_llm()             -> an object with .generate(prompt, system=None) -> str
 You write top_k() and cosine_sim() yourself in Module 1, and chunk_document() /
-chunk_corpus() in Module 2. get_reranker() arrives in Module 5. load_precomputed()
-(Module 1) returns real model vectors for a fixed list of lab texts,
-shipped in data/precomputed/. Each module's download carries the functions that
-module needs.
+chunk_corpus() in Module 2. get_reranker() arrives in Module 5. Each module's download
+carries the functions that module needs.
 
 ragkit.toml
 -----------
 An optional ragkit.toml in the current directory picks the models, with no
 auto-detection. It comes in two layouts.
 
-Model setup (Module 0): an [llm] and an [embedding] table. Any provider with an
+Model setup (Modules 0-1): an [llm] and/or an [embedding] table, as the lab
+needs. Any provider with an
 OpenAI-compatible API works (Gemini, OpenAI, Claude, Ollama, ...); the API key
-goes in ragkit.local.toml (api_key = "..."), which git ignores.
+goes in ragkit.local.toml (api_key = "..."), which git ignores: in the lab folder,
+or once in the folder above it (the labs clone), shared by every module.
     [llm]
     type = "api"                  base_url = "...", model = "..."
     type = "cli"                  command = "app --flags", prompt_arg = "-p" (or "")
@@ -43,7 +43,7 @@ goes in ragkit.local.toml (api_key = "..."), which git ignores.
     type = "fastembed"            model = "...", runs on your machine
 RAGKIT_OFFLINE=1 (authoring and CI only) still swaps in the offline stand-ins.
 
-Legacy layout (Modules 1-10): unset keys mean offline/mock. The environment
+Legacy layout (Modules 2-10): unset keys mean offline/mock. The environment
 variables below still override it.
     embedder   = "offline" | "fastembed"
     llm        = "mock" | "ollama" | "claude" | "claude-cli" | "bedrock"
@@ -154,15 +154,20 @@ OPTIONAL_KEYS = {"prompt_arg", "base_url"}  # prompt_arg may be ""; embedding ba
 
 
 def _model_config(data: dict) -> dict:
-    """Validate the [llm] / [embedding] layout; returns {"llm": {...}, "embedding": {...}}."""
+    """
+    Validate the [llm] / [embedding] layout; returns {"layout": "model", "llm": {...},
+    "embedding": {...}} with only the sections the file has (a lab may need one).
+    """
     unknown = set(data) - set(MODEL_TYPES)
     if unknown:
         raise SystemExit(f"[ragkit] {CONFIG_FILE}: unknown setting {sorted(unknown)[0]!r}; use the [llm] and [embedding] sections")
-    cfg = {}
+    cfg = {"layout": "model"}
     for section, types in MODEL_TYPES.items():
         table = data.get(section)
+        if table is None:
+            continue
         if not isinstance(table, dict):
-            raise SystemExit(f"[ragkit] {CONFIG_FILE}: missing the [{section}] section; see the lab's Setup")
+            raise SystemExit(f"[ragkit] {CONFIG_FILE}: {section} must be a [{section}] section; see the lab's Setup")
         kind = table.get("type")
         if kind not in types:
             choices = " or ".join(f'"{t}"' for t in types)
@@ -177,29 +182,41 @@ def _model_config(data: dict) -> dict:
             if key not in OPTIONAL_KEYS and not table.get(key, "").strip():
                 raise SystemExit(f"[ragkit] {CONFIG_FILE}: [{section}] needs {key} = \"...\"")
         cfg[section] = {k: v.strip() for k, v in table.items()}
-    emb = cfg["embedding"]
-    if emb["type"] == "api" and not emb.get("base_url"):
-        if cfg["llm"]["type"] != "api":
+    emb = cfg.get("embedding", {})
+    if emb.get("type") == "api" and not emb.get("base_url"):
+        if cfg.get("llm", {}).get("type") != "api":
             raise SystemExit(f'[ragkit] {CONFIG_FILE}: [embedding] type = "api" needs base_url = "..." when the LLM is not an API')
         emb["base_url"] = cfg["llm"]["base_url"]
     return cfg
 
 
+def _section(cfg: dict, section: str) -> dict:
+    if section not in cfg:
+        raise SystemExit(f"[ragkit] {CONFIG_FILE} has no [{section}] section; see the lab's Setup")
+    return cfg[section]
+
+
 def _api_key(base_url: str) -> str:
-    """The api_key from ragkit.local.toml. A server on this machine (Ollama) may need none."""
-    try:
-        with open(LOCAL_FILE, "rb") as fh:
-            key = tomllib.load(fh).get("api_key", "")
-    except FileNotFoundError:
-        key = ""
-    except tomllib.TOMLDecodeError as e:
-        raise SystemExit(f'[ragkit] {LOCAL_FILE} is not valid TOML ({e}). It should hold one line: api_key = "your-key"') from e
+    """
+    The api_key from ragkit.local.toml, in this folder or the one above (the labs
+    clone, so one file serves every module). A server on this machine (Ollama) may need none.
+    """
+    key = ""
+    for path in (LOCAL_FILE, os.path.join("..", LOCAL_FILE)):
+        try:
+            with open(path, "rb") as fh:
+                key = tomllib.load(fh).get("api_key", "")
+            break
+        except FileNotFoundError:
+            continue
+        except tomllib.TOMLDecodeError as e:
+            raise SystemExit(f'[ragkit] {path} is not valid TOML ({e}). It should hold one line: api_key = "your-key"') from e
     if isinstance(key, str) and key.strip() and key.strip() != "paste-your-key-here":
         return key.strip()
     if re.match(r"https?://(localhost|127\.0\.0\.1)[:/]", base_url):
         return "none"
     raise SystemExit(
-        f'[ragkit] no API key: create {LOCAL_FILE} next to {CONFIG_FILE} holding api_key = "your-key" '
+        f'[ragkit] no API key: create {LOCAL_FILE} in your rag-bootcamp-labs folder holding api_key = "your-key" '
         "(see the lab's Setup)"
     )
 
@@ -393,48 +410,6 @@ class HashingEmbedder:
         return _l2_normalize(np.vstack(rows)) if rows else np.zeros((0, self.dim), np.float32)
 
 
-class PrecomputedEmbedder:
-    """
-    Real BAAI/bge-small-en-v1.5 vectors for a FIXED list of texts, computed once
-    and shipped in data/precomputed/ (Module 1 only). encode() looks each
-    text up exactly and raises LookupError for any other text: it never falls
-    back to another embedder. get_embedder() never returns it.
-    """
-
-    def __init__(self, name: str = "bge-small-en-v1.5"):
-        here = os.path.dirname(os.path.abspath(__file__))
-        base = os.path.join(here, "data", "precomputed", name)
-        if not os.path.exists(base + ".json"):
-            raise FileNotFoundError(
-                f"[ragkit] no precomputed vectors at {base}.json (only the Module 1 lab ships them)"
-            )
-        with open(base + ".json", encoding="utf-8") as fh:
-            meta = json.load(fh)
-        self._vecs = np.load(base + ".npy")
-        self._row = {t: i for i, t in enumerate(meta["texts"])}
-        self.dim = int(self._vecs.shape[1])
-        self.model_name = f"precomputed:{meta['model']}"
-
-    def encode(self, texts: Iterable[str]) -> np.ndarray:
-        texts = list(texts)
-        unknown = [t for t in texts if t not in self._row]
-        if unknown:
-            raise LookupError(
-                f"[ragkit] no precomputed vector for {unknown[0][:60]!r}: only the "
-                f"{len(self._row)} texts listed in data/precomputed/ have one. Use "
-                "get_embedder() for any other text."
-            )
-        return self._vecs[[self._row[t] for t in texts]]
-
-
-def load_precomputed(verbose: bool = True) -> PrecomputedEmbedder:
-    """Return the precomputed-vector lookup (see PrecomputedEmbedder)."""
-    emb = PrecomputedEmbedder()
-    if verbose:
-        print(f"[ragkit] embedder: {emb.model_name} ({len(emb._row)} fixed texts)", file=sys.stderr)
-    return emb
-
-
 _EMBEDDER = None
 
 
@@ -459,8 +434,8 @@ def get_embedder(model_name: str | None = None, verbose: bool = True):
         emb = HashingEmbedder()
         if verbose:
             print(f"[ragkit] embedder: {emb.model_name} (RAGKIT_OFFLINE=1)", file=sys.stderr)
-    elif cfg is not None and "embedding" in cfg:
-        e = cfg["embedding"]
+    elif cfg is not None and cfg.get("layout") == "model":
+        e = _section(cfg, "embedding")
         if e["type"] == "api":
             emb, how = APIEmbedder(e["base_url"], e["model"]), "API"
         else:
@@ -773,8 +748,8 @@ def get_llm(verbose: bool = True):
     choice = os.environ.get("RAGKIT_LLM", "").lower()
     if not choice and os.environ.get("RAGKIT_OFFLINE") == "1":
         choice = "mock"
-    if not choice and cfg is not None and "embedding" in cfg:
-        c = cfg["llm"]
+    if not choice and cfg is not None and cfg.get("layout") == "model":
+        c = _section(cfg, "llm")
         if c["type"] == "api":
             _LLM, how = APILLM(c["base_url"], c["model"]), "API"
         else:

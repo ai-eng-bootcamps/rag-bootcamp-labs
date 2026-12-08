@@ -1,5 +1,7 @@
-# ragkit.toml - which model ragkit uses. The lab's Setup explains each option.
-# This default needs no downloads and no account.
+# ragkit.toml - which embedding model the lab uses. Your key goes in ragkit.local.toml.
+# The lab's Setup shows the settings for other providers.
 
-# Retrieval: "offline" (matches shared words) or "fastembed" (a real embedding model)
-embedder = "offline"
+[embedding]
+type = "api"
+base_url = "https://generativelanguage.googleapis.com/v1beta/openai/"
+model = "gemini-embedding-2"
