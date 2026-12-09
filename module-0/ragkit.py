@@ -1,19 +1,11 @@
 """
 ragkit.py — tiny shared helpers for the RAG Bootcamp labs.
 
-Design goals
-------------
-1. FREE by default: Modules 0-2 run on Gemini's free API tier; Modules 3-10
-   still default to local stand-ins (until they move to the Module 0 setup).
-2. PLUGGABLE: the two pieces that depend on your machine/network — the
-   embedding model and the LLM — live here behind a small interface, so the
-   lab code stays focused on RAG logic (chunking, retrieval, ranking, prompts).
-3. ALWAYS RUNS: if the real embedding model or a local LLM isn't available,
-   ragkit falls back to an OFFLINE backend so the code still runs end to end.
-   The offline embedder is NOT semantically smart (see class docstring) — it's
-   there so the pipeline never crashes and can be smoke-tested. Install the real
-   model (see the Setup section in this lab's instructions.md) to see real
-   semantic search.
+The two pieces that depend on your setup, the embedding model and the LLM, live
+here behind a small interface, so the lab code stays focused on RAG itself:
+chunking, retrieval, ranking and prompts. ragkit.toml, next to this file, says
+which models to use; the Setup section of each lab's instructions.md explains
+the choices.
 
 The main entry points (Module 0 uses these four):
     load_corpus()         -> list of {id, title, text} dicts
@@ -21,19 +13,16 @@ The main entry points (Module 0 uses these four):
     top_k(query_vec, matrix, k) -> list[(index, score)]
     get_llm()             -> an object with .generate(prompt, system=None) -> str
 You write top_k() and cosine_sim() yourself in Module 1, and chunk_document() /
-chunk_corpus() in Module 2. get_reranker() arrives in Module 5. Each module's download
-carries the functions that module needs.
+chunk_corpus() in Module 2. get_reranker() arrives in Module 5. Each module's
+download carries the functions that module needs.
 
 ragkit.toml
 -----------
-An optional ragkit.toml in the current directory picks the models, with no
-auto-detection. It comes in two layouts.
-
-Model setup (Modules 0-2): an [llm] and/or an [embedding] table, as the lab
-needs. Any provider with an
-OpenAI-compatible API works (Gemini, OpenAI, Claude, Ollama, ...); the API key
-goes in ragkit.local.toml (api_key = "..."), which git ignores: in the lab folder,
-or once in the folder above it (the labs clone), shared by every module.
+Modules 0-2: an [llm] and/or an [embedding] table, as the lab needs. Any
+provider with an OpenAI-compatible API works (Gemini, OpenAI, Claude, Ollama,
+...). The API key goes in ragkit.local.toml (api_key = "..."), which git
+ignores: next to this file, or once in the folder above it (your
+rag-bootcamp-labs folder), shared by every module.
     [llm]
     type = "api"                  base_url = "...", model = "..."
     type = "cli"                  command = "app --flags", prompt_arg = "-p" (or "")
@@ -41,47 +30,16 @@ or once in the folder above it (the labs clone), shared by every module.
     [embedding]
     type = "api"                  model = "..."; base_url defaults to [llm]'s
     type = "fastembed"            model = "...", runs on your machine
-RAGKIT_OFFLINE=1 (authoring and CI only) still swaps in the offline stand-ins.
 
-Legacy layout (Modules 3-10): unset keys mean offline/mock. The environment
-variables below still override it.
+Modules 3-10 (until they move to the setup above): plain settings, where a
+setting left out means the built-in stand-in.
     embedder   = "offline" | "fastembed"
     llm        = "mock" | "ollama" | "claude" | "claude-cli" | "bedrock"
     reranker   = "offline" | "fastembed"    (Module 5 on)
     cli_app    = "..."      command for a CLI llm option, if not its default
                             (llm = "claude-cli" runs "claude")
-Without the file, ragkit auto-detects as described below.
-
-Environment variables
----------------------
-RAGKIT_OFFLINE=1     hashing embedder, lexical reranker and MockLLM: no downloads,
-                     no network, no cost. An explicit RAGKIT_LLM still wins for
-                     the LLM, so `RAGKIT_OFFLINE=1 RAGKIT_LLM=claude` gives
-                     offline retrieval with real Claude answers.
-RAGKIT_LLM           mock | ollama | claude (alias: anthropic) | bedrock | claude-cli.
-                     Unset: Ollama if reachable, else Claude if ANTHROPIC_API_KEY
-                     is set, else mock. Bedrock and claude-cli are never picked
-                     automatically.
-RAGKIT_CLAUDE_MODEL  Claude model for claude/bedrock (default claude-haiku-5-5;
-                     on Bedrock the "anthropic." prefix is added for you). Use a
-                     current model: older ones such as claude-haiku-4-5 reject
-                     the `effort` setting ragkit sends. For claude-cli it takes
-                     a Claude Code alias (haiku, sonnet, opus) or a full model
-                     ID (default haiku).
-RAGKIT_CLI_APP       command for a CLI llm option instead of its default
-                     (claude-cli runs claude), e.g. claude-opus or a full path.
-RAGKIT_OLLAMA_MODEL  Ollama model (default gemma3:1b); OLLAMA_HOST sets the server.
-RAGKIT_EMBED_MODEL   embedding model (default BAAI/bge-small-en-v1.5). If you set
-                     it and it cannot load, ragkit raises instead of falling back.
-RAGKIT_RERANK_MODEL  reranker model override.
-
-Real-LLM backends with no model download (API calls cost a little per call;
-claude-cli counts against a Claude subscription instead):
-    claude      uv add anthropic; set ANTHROPIC_API_KEY (or run `ant auth login`)
-    bedrock     uv add "anthropic[bedrock]"; AWS credentials and AWS_REGION
-    claude-cli  no API key: uses your Claude subscription through the Claude Code
-                CLI. Install Claude Code and run `claude` once to log in.
 """
+
 
 from __future__ import annotations
 
@@ -93,6 +51,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import tempfile
 import tomllib
 from typing import Iterable
 
@@ -103,6 +62,7 @@ import numpy as np
 # ragkit.toml
 # ---------------------------------------------------------------------------
 
+HERE = os.path.dirname(os.path.abspath(__file__))  # the lab folder
 CONFIG_FILE = "ragkit.toml"
 LOCAL_FILE = "ragkit.local.toml"  # holds api_key; listed in the labs' .gitignore
 CONFIG_CHOICES = {
@@ -115,11 +75,12 @@ CONFIG_STRINGS = ("cli_app",)  # free-text settings
 
 def _config() -> dict | None:
     """
-    The settings in ./ragkit.toml, with offline/mock for any key it leaves out,
-    or None when there is no such file (then ragkit auto-detects as before).
+    The settings in the ragkit.toml next to this file (whatever folder you run
+    from), with offline/mock for any legacy key it leaves out, or None when
+    there is no such file (then ragkit auto-detects as before).
     """
     try:
-        with open(CONFIG_FILE, "rb") as fh:
+        with open(os.path.join(HERE, CONFIG_FILE), "rb") as fh:
             data = tomllib.load(fh)
     except FileNotFoundError:
         return None
@@ -158,6 +119,8 @@ def _model_config(data: dict) -> dict:
     Validate the [llm] / [embedding] layout; returns {"layout": "model", "llm": {...},
     "embedding": {...}} with only the sections the file has (a lab may need one).
     """
+    if "api_key" in data or any(isinstance(t, dict) and "api_key" in t for t in data.values()):
+        raise SystemExit(f"[ragkit] api_key goes in {LOCAL_FILE}, not {CONFIG_FILE}, so git never commits it; see the lab's Setup")
     unknown = set(data) - set(MODEL_TYPES)
     if unknown:
         raise SystemExit(f"[ragkit] {CONFIG_FILE}: unknown setting {sorted(unknown)[0]!r}; use the [llm] and [embedding] sections")
@@ -198,23 +161,32 @@ def _section(cfg: dict, section: str) -> dict:
 
 def _api_key(base_url: str) -> str:
     """
-    The api_key from ragkit.local.toml, in this folder or the one above (the labs
-    clone, so one file serves every module). A server on this machine (Ollama) may need none.
+    The api_key from ragkit.local.toml, next to this file or in the folder above
+    (rag-bootcamp-labs, so one file serves every module). The first file holding
+    a real key wins. A server on this machine (Ollama) may need none.
     """
-    key = ""
-    for path in (LOCAL_FILE, os.path.join("..", LOCAL_FILE)):
+    found = []
+    for path in (os.path.join(HERE, LOCAL_FILE), os.path.join(os.path.dirname(HERE), LOCAL_FILE)):
         try:
             with open(path, "rb") as fh:
-                key = tomllib.load(fh).get("api_key", "")
-            break
+                raw = fh.read()
         except FileNotFoundError:
             continue
+        found.append(path)
+        try:  # Windows PowerShell 5.1 `>` writes UTF-16; Notepad may add a UTF-8 BOM
+            text = raw.decode("utf-16") if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else raw.decode("utf-8-sig")
+            key = tomllib.loads(text).get("api_key", "")
+        except UnicodeDecodeError as e:
+            raise SystemExit(f"[ragkit] {path} is not a text file ragkit can read: save it as UTF-8") from e
         except tomllib.TOMLDecodeError as e:
             raise SystemExit(f'[ragkit] {path} is not valid TOML ({e}). It should hold one line: api_key = "your-key"') from e
-    if isinstance(key, str) and key.strip() and key.strip() != "paste-your-key-here":
-        return key.strip()
+        if isinstance(key, str) and key.strip() and key.strip() != "paste-your-key-here":
+            return key.strip()
     if re.match(r"https?://(localhost|127\.0\.0\.1)[:/]", base_url):
         return "none"
+    if found:
+        raise SystemExit(f'[ragkit] no API key in {" or ".join(found)}: it should hold api_key = "your-key" '
+                         "with your real key (see the lab's Setup)")
     raise SystemExit(
         f'[ragkit] no API key: create {LOCAL_FILE} in your rag-bootcamp-labs folder holding api_key = "your-key" '
         "(see the lab's Setup)"
@@ -265,7 +237,7 @@ def _api_call(fn, model: str, base_url: str):
 # or query/document prompts that ragkit does not add, so they are not drop-in here.
 DEFAULT_EMBED_MODEL = os.environ.get("RAGKIT_EMBED_MODEL", "BAAI/bge-small-en-v1.5")
 
-# Optional reranker-model override. Leave unset to let each backend use its own
+# Optional reranker-model override. Leave unset to let each reranker use its own
 # default (sentence-transformers: "cross-encoder/ms-marco-MiniLM-L-6-v2";
 # fastembed: "Xenova/ms-marco-MiniLM-L-6-v2" — same model, ~80 MB).
 RERANK_MODEL_OVERRIDE = os.environ.get("RAGKIT_RERANK_MODEL")
@@ -323,12 +295,13 @@ class SentenceTransformerEmbedder:
 class APIEmbedder:
     """
     Embeddings from any OpenAI-compatible API (Gemini, OpenAI, Ollama, ...).
-    Every vector is saved in .ragkit_cache/, so a re-run only sends texts it has
-    not embedded before: free tiers limit how many texts you embed per minute.
+    Every vector is saved in .ragkit_cache/ (next to this file) as soon as it
+    arrives, so a re-run only sends texts it has not embedded before: free tiers
+    limit how many texts you embed per minute.
     """
 
     BATCH = 50  # texts per request
-    CACHE_DIR = ".ragkit_cache"
+    CACHE_DIR = os.path.join(HERE, ".ragkit_cache")
 
     def __init__(self, base_url: str, model: str):
         self.base_url, self.model_name = base_url, model
@@ -351,8 +324,7 @@ class APIEmbedder:
             if len(resp.data) != len(part):
                 raise SystemExit(f"[ragkit] {self.model_name} returned {len(resp.data)} vectors for {len(part)} texts")
             self._cache.update(zip(part, _l2_normalize(np.asarray([d.embedding for d in resp.data], np.float32))))
-        if new:
-            self._save()
+            self._save()  # after every batch: a rate limit later in the run loses nothing
         if not texts:
             return np.zeros((0, self.dim or 0), np.float32)
         out = np.vstack([self._cache[t] for t in texts])
@@ -415,11 +387,8 @@ _EMBEDDER = None
 
 def get_embedder(model_name: str | None = None, verbose: bool = True):
     """
-    Return a cached embedder. Uses the real sentence-transformers model unless
-    RAGKIT_OFFLINE=1 is set or the library/model is unavailable, in which case
-    it falls back to the offline HashingEmbedder. A model you asked for by name
-    (model_name or RAGKIT_EMBED_MODEL) that fails to load raises instead.
-    With a ragkit.toml, its embedder setting decides instead (no fallback).
+    Return a cached embedder: the embedding model ragkit.toml names. Without a
+    ragkit.toml, a local model if one loads, else the stand-in HashingEmbedder.
     """
     global _EMBEDDER
     if _EMBEDDER is not None and model_name is None:
@@ -524,7 +493,7 @@ def top_k(query_vec: np.ndarray, matrix: np.ndarray, k: int = 5) -> list[tuple[i
 
 
 # ---------------------------------------------------------------------------
-# LLM backends (for the generation half of RAG)
+# LLMs (for the generation half of RAG)
 # ---------------------------------------------------------------------------
 
 class MockLLM:
@@ -620,7 +589,7 @@ class AnthropicLLM:
             else:
                 self.client = anthropic.Anthropic()
         except Exception as e:
-            raise SystemExit(f"[ragkit] Claude backend unavailable ({e}). {self.hint}") from e
+            raise SystemExit(f"[ragkit] Claude API unavailable ({e}). {self.hint}") from e
         self.model = model
         self.name = f"{'bedrock' if bedrock else 'claude'}:{model}"
 
@@ -696,6 +665,8 @@ class CLILLM:
     """
     Any command-line app that answers one prompt and exits, e.g. `claude -p "..."`.
     Runs: command [prompt_arg] "<system>\n\n<prompt>" and returns what it prints.
+    It runs in an empty temporary folder, so an app with file tools cannot read
+    the lab's documents and answer from them instead of from the prompt.
     """
 
     def __init__(self, command: str, prompt_arg: str = ""):
@@ -710,7 +681,9 @@ class CLILLM:
         text = f"{system}\n\n{prompt}" if system else prompt
         cmd = self.argv + ([self.prompt_arg] if self.prompt_arg else []) + [text]
         try:
-            out = subprocess.run(cmd, capture_output=True, encoding="utf-8", timeout=300, stdin=subprocess.DEVNULL)
+            with tempfile.TemporaryDirectory() as empty:
+                out = subprocess.run(cmd, capture_output=True, encoding="utf-8", timeout=300,
+                                     stdin=subprocess.DEVNULL, cwd=empty)
         except subprocess.TimeoutExpired as e:
             raise SystemExit(f"[ragkit] `{self.name}` timed out after {e.timeout}s") from e
         if out.returncode != 0:
@@ -724,14 +697,9 @@ _LLM = None
 
 def get_llm(verbose: bool = True):
     """
-    Return a cached LLM backend, preferring free/local options:
-      1. Ollama, if a server is reachable (free, local - recommended).
-      2. Claude API, only if ANTHROPIC_API_KEY is set (optional, paid).
-      3. MockLLM, which just echoes the prompt (zero setup).
-    Force one with RAGKIT_LLM = mock | ollama | claude (alias anthropic) | bedrock
-    | claude-cli. RAGKIT_OFFLINE=1 means mock unless RAGKIT_LLM is set. Bedrock
-    and claude-cli are never auto-selected. With neither variable set, a
-    ragkit.toml's llm setting decides instead (no auto-detection).
+    Return a cached LLM: the one ragkit.toml names. Without a ragkit.toml,
+    Ollama if a server is reachable, else Claude if an Anthropic API key is set,
+    else the stand-in MockLLM.
     """
     global _LLM
     if _LLM is not None:
