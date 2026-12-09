@@ -18,7 +18,7 @@ download carries the functions that module needs.
 
 ragkit.toml
 -----------
-Modules 0-2: an [llm] and/or an [embedding] table, as the lab needs. Any
+Modules 0-3: an [llm] and/or an [embedding] table, as the lab needs. Any
 provider with an OpenAI-compatible API works (Gemini, OpenAI, Claude, Ollama,
 ...). The API key goes in ragkit.local.toml (api_key = "..."), which git
 ignores: next to this file, or once in the folder above it (your
@@ -31,7 +31,7 @@ rag-bootcamp-labs folder), shared by every module.
     type = "api"                  model = "..."; base_url defaults to [llm]'s
     type = "fastembed"            model = "...", runs on your machine
 
-Modules 3-10 (until they move to the setup above): plain settings, where a
+Modules 4-10 (until they move to the setup above): plain settings, where a
 setting left out means the built-in stand-in.
     embedder   = "offline" | "fastembed"
     llm        = "mock" | "ollama" | "claude" | "claude-cli" | "bedrock"
