@@ -18,7 +18,7 @@ download carries the functions that module needs.
 
 ragkit.toml
 -----------
-Modules 0-4: an [llm] and/or an [embedding] table, as the lab needs. Any
+Modules 0-5: an [llm], [embedding] and/or [reranker] table, as the lab needs. Any
 provider with an OpenAI-compatible API works (Gemini, OpenAI, Claude, Ollama,
 ...). The API key goes in ragkit.local.toml (api_key = "..."), which git
 ignores: next to this file, or once in the folder above it (your
@@ -30,12 +30,14 @@ rag-bootcamp-labs folder), shared by every module.
     [embedding]
     type = "api"                  model = "..."; base_url defaults to [llm]'s
     type = "fastembed"            model = "...", runs on your machine
+    [reranker]                    optional; left out means the MS MARCO MiniLM cross-encoder
+    type = "fastembed"            model = "...", runs on your machine
 
-Modules 5-10 (until they move to the setup above): plain settings, where a
+Modules 6-10 (until they move to the setup above): plain settings, where a
 setting left out means the built-in stand-in.
     embedder   = "offline" | "fastembed"
     llm        = "mock" | "ollama" | "claude" | "claude-cli" | "bedrock"
-    reranker   = "offline" | "fastembed"    (Module 5 on)
+    reranker   = "offline" | "fastembed"
     cli_app    = "..."      command for a CLI llm option, if not its default
                             (llm = "claude-cli" runs "claude")
 """
@@ -86,7 +88,7 @@ def _config() -> dict | None:
         return None
     except tomllib.TOMLDecodeError as e:
         raise SystemExit(f"[ragkit] {CONFIG_FILE} is not valid TOML ({e})") from e
-    if isinstance(data.get("llm"), dict) or "embedding" in data:
+    if isinstance(data.get("llm"), dict) or "embedding" in data or isinstance(data.get("reranker"), dict):
         return _model_config(data)
     cfg = {"embedder": "offline", "llm": "mock", "reranker": "offline", "cli_app": None}
     for key, value in data.items():
@@ -104,26 +106,27 @@ def _config() -> dict | None:
     return cfg
 
 
-MODEL_TYPES = {"llm": ("api", "cli"), "embedding": ("api", "fastembed")}
+MODEL_TYPES = {"llm": ("api", "cli"), "embedding": ("api", "fastembed"), "reranker": ("fastembed",)}
 MODEL_KEYS = {
     ("llm", "api"): ("base_url", "model"),
     ("llm", "cli"): ("command", "prompt_arg"),
     ("embedding", "api"): ("model", "base_url"),
     ("embedding", "fastembed"): ("model",),
+    ("reranker", "fastembed"): ("model",),
 }
 OPTIONAL_KEYS = {"prompt_arg", "base_url"}  # prompt_arg may be ""; embedding base_url defaults to [llm]'s
 
 
 def _model_config(data: dict) -> dict:
     """
-    Validate the [llm] / [embedding] layout; returns {"layout": "model", "llm": {...},
+    Validate the [llm] / [embedding] / [reranker] layout; returns {"layout": "model", "llm": {...},
     "embedding": {...}} with only the sections the file has (a lab may need one).
     """
     if "api_key" in data or any(isinstance(t, dict) and "api_key" in t for t in data.values()):
         raise SystemExit(f"[ragkit] api_key goes in {LOCAL_FILE}, not {CONFIG_FILE}, so git never commits it; see the lab's Setup")
     unknown = set(data) - set(MODEL_TYPES)
     if unknown:
-        raise SystemExit(f"[ragkit] {CONFIG_FILE}: unknown setting {sorted(unknown)[0]!r}; use the [llm] and [embedding] sections")
+        raise SystemExit(f"[ragkit] {CONFIG_FILE}: unknown setting {sorted(unknown)[0]!r}; use the [llm], [embedding] and [reranker] sections")
     cfg = {"layout": "model"}
     for section, types in MODEL_TYPES.items():
         table = data.get(section)
@@ -823,9 +826,12 @@ class LexicalReranker:
 
 def get_reranker(model_name: str | None = None, verbose: bool = True):
     """
-    Return a cross-encoder reranker. Prefers sentence-transformers, falls back to
-    fastembed, then to an offline lexical reranker so the lab always runs.
-    With a ragkit.toml, its reranker setting decides instead (no fallback).
+    Return a cross-encoder reranker. With a ragkit.toml in the [llm] / [embedding]
+    / [reranker] layout: fastembed runs model_name if given, else the [reranker]
+    section's model, else the MS MARCO MiniLM cross-encoder (no fallback). A legacy
+    ragkit.toml (Modules 6-10) decides with its reranker key. Without a
+    ragkit.toml: sentence-transformers, then fastembed, then the offline lexical
+    stand-in.
     """
     name = model_name or RERANK_MODEL_OVERRIDE  # may be None -> the reranker's default
     rr = None
@@ -833,6 +839,16 @@ def get_reranker(model_name: str | None = None, verbose: bool = True):
     cfg = _config()
     if os.environ.get("RAGKIT_OFFLINE") == "1":
         rr = LexicalReranker()
+    elif cfg is not None and cfg.get("layout") == "model":
+        from_file = not model_name and "reranker" in cfg
+        try:
+            rr = FastEmbedReranker(model_name or cfg.get("reranker", {}).get("model"))
+        except Exception as e:
+            raise SystemExit(
+                f"[ragkit] fastembed could not load the reranker ({e}). Run `uv add fastembed`"
+                + (f", and check the model name in {CONFIG_FILE}" if from_file else "")
+            ) from e
+        source = f" (fastembed, on this machine, from {CONFIG_FILE})" if from_file else " (fastembed, on this machine)"
     elif cfg is not None:
         if cfg["reranker"] == "fastembed":
             try:
