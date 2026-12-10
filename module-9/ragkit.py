@@ -18,7 +18,7 @@ download carries the functions that module needs.
 
 ragkit.toml
 -----------
-Modules 0-5: an [llm], [embedding] and/or [reranker] table, as the lab needs. Any
+Modules 0-6: an [llm], [embedding] and/or [reranker] table, as the lab needs. Any
 provider with an OpenAI-compatible API works (Gemini, OpenAI, Claude, Ollama,
 ...). The API key goes in ragkit.local.toml (api_key = "..."), which git
 ignores: next to this file, or once in the folder above it (your
@@ -33,7 +33,7 @@ rag-bootcamp-labs folder), shared by every module.
     [reranker]                    optional; left out means the MS MARCO MiniLM cross-encoder
     type = "fastembed"            model = "...", runs on your machine
 
-Modules 6-10 (until they move to the setup above): plain settings, where a
+Modules 7-10 (until they move to the setup above): plain settings, where a
 setting left out means the built-in stand-in.
     embedder   = "offline" | "fastembed"
     llm        = "mock" | "ollama" | "claude" | "claude-cli" | "bedrock"
@@ -829,7 +829,7 @@ def get_reranker(model_name: str | None = None, verbose: bool = True):
     Return a cross-encoder reranker. With a ragkit.toml in the [llm] / [embedding]
     / [reranker] layout: fastembed runs model_name if given, else the [reranker]
     section's model, else the MS MARCO MiniLM cross-encoder (no fallback). A legacy
-    ragkit.toml (Modules 6-10) decides with its reranker key. Without a
+    ragkit.toml (Modules 7-10) decides with its reranker key. Without a
     ragkit.toml: sentence-transformers, then fastembed, then the offline lexical
     stand-in.
     """
