@@ -15,7 +15,7 @@
   },
   {
     "id": "q3",
-    "question": "What happens if I forget the passphrase for an end-to-end encrypted notebook?",
+    "question": "Can I recover an end-to-end encrypted notebook if I forget its passphrase?",
     "answer": "The notes cannot be recovered. End-to-end encrypted notebooks have no passphrase reset, and not even Nimbus support can recover them.",
     "relevant_docs": ["security.md", "troubleshooting.md"],
     "must_include": ["cannot be recovered"]
@@ -29,7 +29,7 @@
   },
   {
     "id": "q5",
-    "question": "How many devices can I sync on the Free plan?",
+    "question": "How many synced devices does the Free plan include?",
     "answer": "The Free plan syncs up to 3 devices at once.",
     "relevant_docs": ["pricing.md"],
     "must_include": ["3"]
@@ -43,8 +43,8 @@
   },
   {
     "id": "q7",
-    "question": "What is the maximum size for a single attachment?",
-    "answer": "Attachments must be 200 MB or smaller per file.",
+    "question": "A note with a large attachment will not sync. What is the per-file size limit?",
+    "answer": "Attachments must be 200 MB or smaller per file; a note with a larger attachment will not sync.",
     "relevant_docs": ["troubleshooting.md", "sync-and-offline.md", "changelog.md"],
     "must_include": ["200"]
   },
@@ -64,7 +64,7 @@
   },
   {
     "id": "q10",
-    "question": "When was per-notebook end-to-end encryption added to Nimbus?",
+    "question": "What version and month added end-to-end encryption per notebook?",
     "answer": "End-to-end encryption per notebook was added in version 5.2 in March 2026.",
     "relevant_docs": ["changelog.md"],
     "must_include": ["5.2"]
@@ -78,8 +78,8 @@
   },
   {
     "id": "q12",
-    "question": "Does the Free plan include access to the Nimbus API?",
-    "answer": "No. The API is available only on Pro and Team plans; the Free plan does not include API access.",
+    "question": "Which plans include access to the Nimbus API?",
+    "answer": "The API is available on the Pro and Team plans; the Free plan does not include API access.",
     "relevant_docs": ["api.md"],
     "must_include": ["Pro and Team"]
   },
