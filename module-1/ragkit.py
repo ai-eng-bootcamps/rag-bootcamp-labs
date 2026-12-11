@@ -18,7 +18,7 @@ download carries the functions that module needs.
 
 ragkit.toml
 -----------
-Every module: an [llm], [embedding] and/or [reranker] table, as the lab needs. Any
+An [llm], [embedding] and/or [reranker] table, as the lab needs. Any
 provider with an OpenAI-compatible API works (Gemini, OpenAI, Claude, Ollama,
 ...). The API key goes in ragkit.local.toml (api_key = "..."), which git
 ignores: next to this file, or once in the folder above it (your
@@ -32,21 +32,11 @@ rag-bootcamp-labs folder), shared by every module.
     type = "fastembed"            model = "...", runs on your machine
     [reranker]                    optional; left out means the MS MARCO MiniLM cross-encoder
     type = "fastembed"            model = "...", runs on your machine
-
-Legacy layout (no module uses it now): plain settings, where a setting left
-out means the built-in stand-in.
-    embedder   = "offline" | "fastembed"
-    llm        = "mock" | "ollama" | "claude" | "claude-cli" | "bedrock"
-    reranker   = "offline" | "fastembed"
-    cli_app    = "..."      command for a CLI llm option, if not its default
-                            (llm = "claude-cli" runs "claude")
 """
-
 
 from __future__ import annotations
 
 import hashlib
-import json
 import os
 import re
 import shlex
@@ -67,43 +57,18 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))  # the lab folder
 CONFIG_FILE = "ragkit.toml"
 LOCAL_FILE = "ragkit.local.toml"  # holds api_key; listed in the labs' .gitignore
-CONFIG_CHOICES = {
-    "embedder": ("offline", "fastembed"),
-    "llm": ("mock", "ollama", "claude", "claude-cli", "bedrock"),
-    "reranker": ("offline", "fastembed"),
-}
-CONFIG_STRINGS = ("cli_app",)  # free-text settings
 
 
-def _config() -> dict | None:
-    """
-    The settings in the ragkit.toml next to this file (whatever folder you run
-    from), with offline/mock for any legacy key it leaves out, or None when
-    there is no such file (then ragkit auto-detects as before).
-    """
+def _config() -> dict:
+    """The validated settings in the ragkit.toml next to this file (whatever folder you run from)."""
     try:
         with open(os.path.join(HERE, CONFIG_FILE), "rb") as fh:
             data = tomllib.load(fh)
     except FileNotFoundError:
-        return None
+        raise SystemExit(f"[ragkit] no {CONFIG_FILE} next to {os.path.join(HERE, 'ragkit.py')}; see the lab's Setup") from None
     except tomllib.TOMLDecodeError as e:
         raise SystemExit(f"[ragkit] {CONFIG_FILE} is not valid TOML ({e})") from e
-    if isinstance(data.get("llm"), dict) or "embedding" in data or isinstance(data.get("reranker"), dict):
-        return _model_config(data)
-    cfg = {"embedder": "offline", "llm": "mock", "reranker": "offline", "cli_app": None}
-    for key, value in data.items():
-        if key in CONFIG_STRINGS:
-            if not isinstance(value, str) or not value.strip():
-                raise SystemExit(f"[ragkit] {CONFIG_FILE}: {key} must be a non-empty string")
-            cfg[key] = value.strip()
-            continue
-        if key not in CONFIG_CHOICES:
-            raise SystemExit(f"[ragkit] {CONFIG_FILE}: unknown key {key!r}; use embedder, llm, reranker or cli_app")
-        if value not in CONFIG_CHOICES[key]:
-            choices = ", ".join(f'"{c}"' for c in CONFIG_CHOICES[key])
-            raise SystemExit(f"[ragkit] {CONFIG_FILE}: unknown {key} = {value!r}; use one of {choices}")
-        cfg[key] = value
-    return cfg
+    return _model_config(data)
 
 
 MODEL_TYPES = {"llm": ("api", "cli"), "embedding": ("api", "fastembed"), "reranker": ("fastembed",)}
@@ -119,7 +84,7 @@ OPTIONAL_KEYS = {"prompt_arg", "base_url"}  # prompt_arg may be ""; embedding ba
 
 def _model_config(data: dict) -> dict:
     """
-    Validate the [llm] / [embedding] / [reranker] layout; returns {"layout": "model", "llm": {...},
+    Validate the [llm] / [embedding] / [reranker] layout; returns {"llm": {...},
     "embedding": {...}} with only the sections the file has (a lab may need one).
     """
     if "api_key" in data or any(isinstance(t, dict) and "api_key" in t for t in data.values()):
@@ -127,7 +92,7 @@ def _model_config(data: dict) -> dict:
     unknown = set(data) - set(MODEL_TYPES)
     if unknown:
         raise SystemExit(f"[ragkit] {CONFIG_FILE}: unknown setting {sorted(unknown)[0]!r}; use the [llm], [embedding] and [reranker] sections")
-    cfg = {"layout": "model"}
+    cfg = {}
     for section, types in MODEL_TYPES.items():
         table = data.get(section)
         if table is None:
@@ -231,21 +196,6 @@ def _api_call(fn, model: str, base_url: str):
 # Embedders
 # ---------------------------------------------------------------------------
 
-# Default embedding model: BAAI/bge-small-en-v1.5 (~130 MB, 384 dims). A modern,
-# widely used sentence-transformers model that is clearly stronger than the older
-# all-MiniLM-L6-v2 (~90 MB) while staying small and fast on a laptop. The name
-# works with both sentence-transformers and fastembed. Bigger/better upgrade
-# (still free/local): "BAAI/bge-base-en-v1.5" (~440 MB, 768 dims). Note: some
-# popular models (e.g. nomic-embed-text, Qwen3-Embedding) need trust_remote_code
-# or query/document prompts that ragkit does not add, so they are not drop-in here.
-DEFAULT_EMBED_MODEL = os.environ.get("RAGKIT_EMBED_MODEL", "BAAI/bge-small-en-v1.5")
-
-# Optional reranker-model override. Leave unset to let each reranker use its own
-# default (sentence-transformers: "cross-encoder/ms-marco-MiniLM-L-6-v2";
-# fastembed: "Xenova/ms-marco-MiniLM-L-6-v2" — same model, ~80 MB).
-RERANK_MODEL_OVERRIDE = os.environ.get("RAGKIT_RERANK_MODEL")
-
-
 def _l2_normalize(mat: np.ndarray) -> np.ndarray:
     """Scale each row to unit length so dot product == cosine similarity."""
     mat = np.asarray(mat, dtype=np.float32)
@@ -258,13 +208,11 @@ def _l2_normalize(mat: np.ndarray) -> np.ndarray:
 
 class FastEmbedEmbedder:
     """
-    Real semantic embeddings via `fastembed` (Qdrant) — a lighter, torch-free
-    ALTERNATIVE to sentence-transformers. get_embedder() prefers
-    sentence-transformers (the industry standard) and falls back to this when it
-    is the only one installed. Uses ONNX, so it installs small and runs fast.
+    Embeddings from a model on your machine via `fastembed` (Qdrant). Uses ONNX
+    rather than PyTorch, so it installs small and runs fast.
     """
 
-    def __init__(self, model_name: str = DEFAULT_EMBED_MODEL):
+    def __init__(self, model_name: str):
         from fastembed import TextEmbedding  # lazy import
 
         self.model_name = model_name
@@ -276,23 +224,6 @@ class FastEmbedEmbedder:
     def encode(self, texts: Iterable[str]) -> np.ndarray:
         vecs = list(self._model.embed(list(texts)))
         return _l2_normalize(np.asarray(vecs, dtype=np.float32))
-
-
-class SentenceTransformerEmbedder:
-    """Real semantic embeddings via the `sentence-transformers` library (uses PyTorch)."""
-
-    def __init__(self, model_name: str = DEFAULT_EMBED_MODEL):
-        from sentence_transformers import SentenceTransformer  # lazy import
-
-        self.model_name = model_name
-        self._model = SentenceTransformer(model_name)
-        self.dim = self._model.get_embedding_dimension()
-
-    def encode(self, texts: Iterable[str]) -> np.ndarray:
-        vecs = self._model.encode(
-            list(texts), normalize_embeddings=True, show_progress_bar=False
-        )
-        return np.asarray(vecs, dtype=np.float32)
 
 
 class APIEmbedder:
@@ -341,129 +272,30 @@ class APIEmbedder:
         os.replace(tmp, self._cache_file)
 
 
-class HashingEmbedder:
-    """
-    OFFLINE fallback embedder — a "bag of hashed words" vector.
-
-    IMPORTANT: this is a LEXICAL trick, not a semantic model. It maps each word
-    to a bucket by hashing, so texts that share the *same words* look similar,
-    but true synonyms ("car" vs "automobile") do NOT. It exists so the labs run
-    with zero downloads and can be smoke-tested. For real semantic search,
-    install sentence-transformers (see this lab's instructions.md).
-    """
-
-    # Common English words carry little meaning and, worse, cause spurious
-    # "similarity" between unrelated sentences that merely share them. Dropping
-    # them makes the offline stand-in less misleading (it is still not semantic).
-    STOPWORDS = frozenset(
-        "a an the of to in on at is are am be was were do does did i you it we they "
-        "and or but for with without no not this that these those my your our their "
-        "what how when where why who which as by from into out up down over under "
-        "can could should would will may might have has had".split()
-    )
-
-    def __init__(self, dim: int = 384):
-        self.dim = dim
-        self.model_name = f"offline-hashing-{dim}d"
-
-    def _tokens(self, text: str) -> list[str]:
-        return [t for t in re.findall(r"[a-z0-9]+", text.lower()) if t not in self.STOPWORDS]
-
-    def encode(self, texts: Iterable[str]) -> np.ndarray:
-        rows = []
-        for text in texts:
-            v = np.zeros(self.dim, dtype=np.float32)
-            for tok in self._tokens(text):
-                h = int(hashlib.md5(tok.encode()).hexdigest(), 16)
-                v[h % self.dim] += 1.0
-                # a few char-trigrams add a little fuzziness (small weight)
-                for i in range(len(tok) - 2):
-                    tri = tok[i : i + 3]
-                    hh = int(hashlib.md5(tri.encode()).hexdigest(), 16)
-                    v[hh % self.dim] += 0.15
-            rows.append(v)
-        return _l2_normalize(np.vstack(rows)) if rows else np.zeros((0, self.dim), np.float32)
-
-
 _EMBEDDER = None
 
 
-def get_embedder(model_name: str | None = None, verbose: bool = True):
-    """
-    Return a cached embedder: the embedding model ragkit.toml names. Without a
-    ragkit.toml, a local model if one loads, else the stand-in HashingEmbedder.
-    """
+def get_embedder(verbose: bool = True):
+    """Return the embedding model ragkit.toml names (made once, then reused)."""
     global _EMBEDDER
-    if _EMBEDDER is not None and model_name is None:
+    if _EMBEDDER is not None:
         return _EMBEDDER
 
-    name = model_name or DEFAULT_EMBED_MODEL
-    explicit = bool(model_name or os.environ.get("RAGKIT_EMBED_MODEL"))
-    errors = []
-    emb = None
-    cfg = _config()
-    if os.environ.get("RAGKIT_OFFLINE") == "1":
-        emb = HashingEmbedder()
-        if verbose:
-            print(f"[ragkit] embedder: {emb.model_name} (RAGKIT_OFFLINE=1)", file=sys.stderr)
-    elif cfg is not None and cfg.get("layout") == "model":
-        e = _section(cfg, "embedding")
-        if e["type"] == "api":
-            emb, how = APIEmbedder(e["base_url"], e["model"]), "API"
-        else:
-            try:
-                emb = FastEmbedEmbedder(e["model"])
-            except Exception as err:
-                raise SystemExit(
-                    f"[ragkit] fastembed could not load {e['model']!r} ({err}). Run `uv add fastembed`, "
-                    f"and check the model name in {CONFIG_FILE}"
-                ) from err
-            how = "fastembed, on this machine"
-        if verbose:
-            print(f"[ragkit] embedder: {emb.model_name} ({how}, from {CONFIG_FILE})", file=sys.stderr)
-    elif cfg is not None:
-        if cfg["embedder"] == "fastembed":
-            try:
-                emb = FastEmbedEmbedder(name)
-            except Exception as e:
-                raise SystemExit(
-                    f"[ragkit] fastembed could not load {name!r} ({e}). Run `uv add fastembed`, "
-                    f'or set embedder = "offline" in {CONFIG_FILE}'
-                ) from e
-        else:
-            emb = HashingEmbedder()
-        if verbose:
-            print(f"[ragkit] embedder: {emb.model_name} (from {CONFIG_FILE})", file=sys.stderr)
+    e = _section(_config(), "embedding")
+    if e["type"] == "api":
+        emb, how = APIEmbedder(e["base_url"], e["model"]), "API"
     else:
-        # Prefer sentence-transformers (the industry standard). Fall back to
-        # fastembed (a lighter, torch-free alternative), then to the offline
-        # hashing embedder so labs always run even with no models available.
-        for backend in (SentenceTransformerEmbedder, FastEmbedEmbedder):
-            try:
-                emb = backend(name)
-                if verbose:
-                    print(
-                        f"[ragkit] embedder: {name} via {backend.__name__} (dim={emb.dim})",
-                        file=sys.stderr,
-                    )
-                break
-            except Exception as e:
-                errors.append(f"{backend.__name__}: {e}")
-        if emb is None and explicit:
-            raise RuntimeError(
-                f"[ragkit] could not load embedding model {name!r} ({'; '.join(errors)})"
-            )
-        if emb is None:
-            emb = HashingEmbedder()
-            if verbose:
-                print(
-                    "[ragkit] no embedding model available (library missing or "
-                    f"download blocked); using {emb.model_name}. Install "
-                    "sentence-transformers for real semantic search — see instructions.md.",
-                    file=sys.stderr,
-                )
-    if model_name is None:
-        _EMBEDDER = emb
+        try:
+            emb = FastEmbedEmbedder(e["model"])
+        except Exception as err:
+            raise SystemExit(
+                f"[ragkit] fastembed could not load {e['model']!r} ({err}). Run `uv add fastembed`, "
+                f"and check the model name in {CONFIG_FILE}"
+            ) from err
+        how = "fastembed, on this machine"
+    if verbose:
+        print(f"[ragkit] embedder: {emb.model_name} ({how}, from {CONFIG_FILE})", file=sys.stderr)
+    _EMBEDDER = emb
     return emb
 
 
@@ -505,156 +337,6 @@ def top_k(query_vec: np.ndarray, matrix: np.ndarray, k: int = 5) -> list[tuple[i
 # ---------------------------------------------------------------------------
 # LLMs (for the generation half of RAG)
 # ---------------------------------------------------------------------------
-
-class MockLLM:
-    """
-    No real model. Echoes the prompt so retrieval-only labs run with zero setup.
-    Great for inspecting exactly what you send to a model.
-    """
-
-    name = "mock"
-
-    def __init__(self, chosen: bool = False):
-        # chosen: picked in ragkit.toml, so say that rather than "No LLM found".
-        self.intro = (
-            f"Stand-in LLM, not a real model (set llm in {CONFIG_FILE} to use one)." if chosen else
-            "No LLM found (install Ollama or set ANTHROPIC_API_KEY for real answers — see instructions.md)."
-        )
-
-    def generate(self, prompt: str, system: str | None = None) -> str:
-        return (
-            f"[MockLLM] {self.intro} Here is the prompt that WOULD be sent to the model:\n\n"
-            + (f"SYSTEM:\n{system}\n\n" if system else "")
-            + f"PROMPT:\n{prompt}"
-        )
-
-
-class OllamaLLM:
-    """
-    Free, local generation via Ollama (https://ollama.com). Run once:
-        ollama pull gemma3:1b      # or gemma3:270m, llama3.2:1b, qwen2.5:1.5b
-    Then Ollama serves a simple local HTTP API on http://localhost:11434.
-    """
-
-    def __init__(self, model: str | None = None, host: str | None = None):
-        # gemma3:1b is ~815 MB and runs on a modest laptop. Even smaller:
-        # gemma3:270m (~292 MB). Alternatives: llama3.2:1b, qwen2.5:1.5b.
-        self.model = model or os.environ.get("RAGKIT_OLLAMA_MODEL", "gemma3:1b")
-        self.host = (host or os.environ.get("OLLAMA_HOST", "http://localhost:11434")).rstrip("/")
-        self.name = f"ollama:{self.model}"
-
-    def generate(self, prompt: str, system: str | None = None) -> str:
-        import urllib.error
-        import urllib.request
-
-        payload = {
-            "model": self.model,
-            "prompt": prompt,
-            "system": system or "",
-            "stream": False,
-        }
-        req = urllib.request.Request(
-            f"{self.host}/api/generate",
-            data=json.dumps(payload).encode(),
-            headers={"Content-Type": "application/json"},
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=120) as resp:
-                return json.loads(resp.read())["response"].strip()
-        except urllib.error.URLError as e:  # server down (or model missing: HTTP 404)
-            from_file = os.path.exists(CONFIG_FILE) and not os.environ.get("RAGKIT_LLM")
-            undo = f'set llm = "mock" in {CONFIG_FILE}' if from_file else "drop RAGKIT_LLM=ollama"
-            raise SystemExit(
-                f"[ragkit] Ollama request to {self.host} failed ({e.reason}). Start Ollama "
-                f"(`ollama serve`) and pull the model (`ollama pull {self.model}`), or {undo} "
-                "to run offline."
-            ) from e
-
-
-class AnthropicLLM:
-    """
-    OPTIONAL upgrade - NOT required for this bootcamp. Uses Claude (paid, no
-    model download) via the Anthropic API or, with bedrock=True, Amazon Bedrock.
-      Claude API: uv add anthropic; set ANTHROPIC_API_KEY or run `ant auth login`.
-      Bedrock:    uv add "anthropic[bedrock]"; AWS credentials and AWS_REGION.
-    Model: RAGKIT_CLAUDE_MODEL (default claude-haiku-5-5).
-    """
-
-    def __init__(self, bedrock: bool = False):
-        model = os.environ.get("RAGKIT_CLAUDE_MODEL", "claude-haiku-5-5")
-        if bedrock:
-            self.hint = 'uv add "anthropic[bedrock]", configure AWS credentials, set AWS_REGION'
-        else:
-            self.hint = "uv add anthropic, then set ANTHROPIC_API_KEY or run `ant auth login`"
-        try:
-            import anthropic  # lazy import
-
-            if bedrock:
-                region = os.environ.get("AWS_REGION") or os.environ.get("AWS_DEFAULT_REGION")
-                if not region:
-                    raise RuntimeError("no AWS region set")
-                if not model.startswith("anthropic."):
-                    model = "anthropic." + model
-                self.client = anthropic.AnthropicBedrockMantle(aws_region=region)
-            else:
-                self.client = anthropic.Anthropic()
-        except Exception as e:
-            raise SystemExit(f"[ragkit] Claude API unavailable ({e}). {self.hint}") from e
-        self.model = model
-        self.name = f"{'bedrock' if bedrock else 'claude'}:{model}"
-
-    def generate(self, prompt: str, system: str | None = None) -> str:
-        try:
-            resp = self.client.messages.create(
-                model=self.model,
-                max_tokens=4096,  # thinking shares this budget; keep it roomy
-                output_config={"effort": "low"},  # short grounded answers
-                system=system or "",
-                messages=[{"role": "user", "content": prompt}],
-            )
-        except Exception as e:  # missing or bad credentials only surface here, on the first call
-            raise SystemExit(f"[ragkit] Claude request failed ({e}). {self.hint}") from e
-        if resp.stop_reason == "refusal":
-            category = resp.stop_details.category if resp.stop_details else None
-            return f"[ragkit] model declined: {category or 'no category given'}"
-        return "".join(b.text for b in resp.content if b.type == "text").strip()
-
-
-class ClaudeCLILLM:
-    """
-    OPTIONAL upgrade - NOT required for this bootcamp. Uses Claude through the
-    Claude Code CLI (`claude -p`), billed to your Claude subscription (Pro/Max)
-    instead of API credits: install Claude Code, run `claude` once to log in.
-    Model: RAGKIT_CLAUDE_MODEL as a CLI alias (haiku, sonnet, opus) or full ID.
-    command: the program that starts Claude Code, a name on PATH or a full path
-    (cli_app in ragkit.toml, or RAGKIT_CLI_APP; default claude).
-    """
-
-    def __init__(self, command: str = "claude"):
-        self.hint = (f"Install (or update) Claude Code, then run `{command}` once to log in; "
-                     f"if it starts under another name, set cli_app in {CONFIG_FILE}")
-        self.exe = shutil.which(command)
-        if not self.exe:
-            raise SystemExit(f"[ragkit] Claude Code CLI unavailable (`{command}` not found on PATH). {self.hint}")
-        self.model = os.environ.get("RAGKIT_CLAUDE_MODEL", "haiku")
-        self.name = f"claude-cli:{self.model}" + (f" via {command}" if command != "claude" else "")
-
-    def generate(self, prompt: str, system: str | None = None) -> str:
-        # --tools "" turns off the CLI's tools. --safe-mode skips your CLAUDE.md
-        # files, hooks, plugins and MCP servers but keeps your login. Always pass
-        # --system-prompt: without it the CLI uses its own coding-agent prompt.
-        # The prompt goes on stdin.
-        cmd = [self.exe, "-p", "--model", self.model, "--tools", "", "--safe-mode",
-               "--no-session-persistence", "--system-prompt", system or ""]
-        try:
-            out = subprocess.run(cmd, input=prompt, capture_output=True, encoding="utf-8", timeout=300)
-        except subprocess.TimeoutExpired as e:
-            raise SystemExit(f"[ragkit] Claude Code CLI timed out after {e.timeout}s") from e
-        if out.returncode != 0:
-            detail = (out.stderr or out.stdout).strip()[-300:] or f"exit code {out.returncode}"
-            raise SystemExit(f"[ragkit] Claude Code CLI failed ({detail}). {self.hint}")
-        return out.stdout.strip()
-
 
 class APILLM:
     """Any chat model behind an OpenAI-compatible API (Gemini, OpenAI, Claude, Ollama, ...)."""
@@ -706,77 +388,19 @@ _LLM = None
 
 
 def get_llm(verbose: bool = True):
-    """
-    Return a cached LLM: the one ragkit.toml names. Without a ragkit.toml,
-    Ollama if a server is reachable, else Claude if an Anthropic API key is set,
-    else the stand-in MockLLM.
-    """
+    """Return the LLM ragkit.toml names (made once, then reused)."""
     global _LLM
     if _LLM is not None:
         return _LLM
 
-    cfg = _config()
-    choice = os.environ.get("RAGKIT_LLM", "").lower()
-    if not choice and os.environ.get("RAGKIT_OFFLINE") == "1":
-        choice = "mock"
-    if not choice and cfg is not None and cfg.get("layout") == "model":
-        c = _section(cfg, "llm")
-        if c["type"] == "api":
-            _LLM, how = APILLM(c["base_url"], c["model"]), "API"
-        else:
-            _LLM, how = CLILLM(c["command"], c.get("prompt_arg", "")), "command-line app"
-        if verbose:
-            print(f"[ragkit] llm: {_LLM.name} ({how}, from {CONFIG_FILE})", file=sys.stderr)
-        return _LLM
-    from_file = not choice and cfg is not None
-    if from_file:
-        choice = cfg["llm"]
-
-    def announce(llm):
-        if verbose:
-            note = {AnthropicLLM: "paid API", ClaudeCLILLM: "uses your Claude subscription"}.get(type(llm))
-            extra = "; ".join(n for n in (note, f"from {CONFIG_FILE}" if from_file else None) if n)
-            print(f"[ragkit] llm: {llm.name}" + (f" ({extra})" if extra else ""), file=sys.stderr)
-        return llm
-
-    if choice == "mock":
-        _LLM = announce(MockLLM(chosen=from_file))
-    elif choice in ("claude", "anthropic"):
-        _LLM = announce(AnthropicLLM())
-    elif choice == "bedrock":
-        _LLM = announce(AnthropicLLM(bedrock=True))
-    elif choice == "claude-cli":
-        command = os.environ.get("RAGKIT_CLI_APP") or (cfg or {}).get("cli_app") or "claude"
-        _LLM = announce(ClaudeCLILLM(command))
-    elif choice == "ollama":
-        _LLM = announce(OllamaLLM())
-    elif choice:
-        raise ValueError(f"[ragkit] unknown RAGKIT_LLM={choice!r}; use mock, ollama, claude, bedrock or claude-cli")
+    c = _section(_config(), "llm")
+    if c["type"] == "api":
+        _LLM, how = APILLM(c["base_url"], c["model"]), "API"
     else:
-        # auto-detect: try Ollama, then Anthropic key, else mock
-        if _ollama_up():
-            _LLM = announce(OllamaLLM())
-        elif os.environ.get("ANTHROPIC_API_KEY"):
-            try:
-                _LLM = announce(AnthropicLLM())
-            except SystemExit as e:  # e.g. anthropic not installed: fall back to mock
-                if verbose:
-                    print(e, file=sys.stderr)
-                _LLM = announce(MockLLM())
-        else:
-            _LLM = announce(MockLLM())
+        _LLM, how = CLILLM(c["command"], c.get("prompt_arg", "")), "command-line app"
+    if verbose:
+        print(f"[ragkit] llm: {_LLM.name} ({how}, from {CONFIG_FILE})", file=sys.stderr)
     return _LLM
-
-
-def _ollama_up() -> bool:
-    import urllib.request
-
-    host = os.environ.get("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
-    try:
-        urllib.request.urlopen(host + "/api/tags", timeout=1.5)
-        return True
-    except Exception:
-        return False
 
 
 # ---------------------------------------------------------------------------
@@ -816,7 +440,4 @@ if __name__ == "__main__":
     print("embedding matrix shape:", m.shape)
     print("cat vs kitten :", round(cosine_sim(m[0], m[1]), 3))
     print("cat vs quantum:", round(cosine_sim(m[0], m[2]), 3))
-    if "offline" in emb.model_name:
-        print("(offline lexical stand-in — numbers near 0 are expected; install "
-              "sentence-transformers for meaningful semantic similarity)")
     print("llm backend   :", get_llm().name)
