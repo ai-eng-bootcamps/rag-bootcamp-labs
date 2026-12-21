@@ -162,6 +162,17 @@ def _openai_client(base_url: str, env: str):
     return OpenAI(base_url=base_url, api_key=_api_key(env), timeout=60, max_retries=2)
 
 
+def _error_detail(e) -> str:
+    """The server's own error message. Gemini sends a list ([{"error": {...}}]), which
+    the openai package leaves out of its message, so dig it out of the body."""
+    body = e.body[0] if isinstance(e.body, list) and e.body else e.body
+    if isinstance(body, dict):
+        body = body.get("error", body)
+    if isinstance(body, dict) and body.get("message"):
+        return str(body["message"])
+    return (e.response.text or "").strip() or str(e)
+
+
 def _api_call(fn, model: str, base_url: str, env: str):
     """Run one API request; turn the usual failures into a one-line fix."""
     import openai
@@ -180,9 +191,10 @@ def _api_call(fn, model: str, base_url: str, env: str):
     except openai.APIConnectionError as e:  # includes timeouts
         raise SystemExit(f"[ragkit] could not reach {base_url} ({e}): check base_url in {CONFIG_FILE} and your connection") from e
     except openai.APIStatusError as e:
-        if "api key" in str(e).lower():  # Gemini answers a bad key with 400
-            raise SystemExit(f"[ragkit] the API rejected your key: {_key_hint(env)}") from e
-        raise SystemExit(f"[ragkit] {model} request failed ({e.status_code}): {str(e)[:300]}") from e
+        detail = _error_detail(e)
+        if "api key" in detail.lower():  # Gemini answers a bad key with 400
+            raise SystemExit(f"[ragkit] the API rejected your key ({detail}): {_key_hint(env)}") from e
+        raise SystemExit(f"[ragkit] {model} request failed ({e.status_code}): {detail[:300]}") from e
 
 
 # ---------------------------------------------------------------------------
