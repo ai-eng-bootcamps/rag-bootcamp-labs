@@ -20,15 +20,14 @@ ragkit.toml
 -----------
 An [llm], [embedding] and/or [reranker] table, as the lab needs. Any
 provider with an OpenAI-compatible API works (Gemini, OpenAI, Claude, Ollama,
-...). The API key goes in ragkit.local.toml (api_key = "..."), which git
-ignores: next to this file, or once in the folder above it (your
-rag-bootcamp-labs folder), shared by every module.
+...). The API key stays out of every file: it lives in an environment variable,
+and api_key_env names that variable ("" when the API needs no key).
     [llm]
-    type = "api"                  base_url = "...", model = "..."
+    type = "api"                  base_url = "...", model = "...", api_key_env = "GEMINI_API_KEY"
     type = "cli"                  command = "app --flags", prompt_arg = "-p" (or "")
                                   runs: command prompt_arg "<system + prompt>"
     [embedding]
-    type = "api"                  model = "..."; base_url defaults to [llm]'s
+    type = "api"                  model = "..."; base_url and api_key_env default to [llm]'s
     type = "fastembed"            model = "...", runs on your machine
     [reranker]                    optional; left out means the MS MARCO MiniLM cross-encoder
     type = "fastembed"            model = "...", runs on your machine
@@ -56,7 +55,6 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))  # the lab folder
 CONFIG_FILE = "ragkit.toml"
-LOCAL_FILE = "ragkit.local.toml"  # holds api_key; listed in the labs' .gitignore
 
 
 def _config() -> dict:
@@ -73,13 +71,14 @@ def _config() -> dict:
 
 MODEL_TYPES = {"llm": ("api", "cli"), "embedding": ("api", "fastembed"), "reranker": ("fastembed",)}
 MODEL_KEYS = {
-    ("llm", "api"): ("base_url", "model"),
+    ("llm", "api"): ("base_url", "model", "api_key_env"),
     ("llm", "cli"): ("command", "prompt_arg"),
-    ("embedding", "api"): ("model", "base_url"),
+    ("embedding", "api"): ("model", "base_url", "api_key_env"),
     ("embedding", "fastembed"): ("model",),
     ("reranker", "fastembed"): ("model",),
 }
-OPTIONAL_KEYS = {"prompt_arg", "base_url"}  # prompt_arg may be ""; embedding base_url defaults to [llm]'s
+# prompt_arg and api_key_env may be ""; embedding base_url and api_key_env default to [llm]'s
+OPTIONAL_KEYS = {"prompt_arg", "base_url", "api_key_env"}
 
 
 def _model_config(data: dict) -> dict:
@@ -88,7 +87,8 @@ def _model_config(data: dict) -> dict:
     "embedding": {...}} with only the sections the file has (a lab may need one).
     """
     if "api_key" in data or any(isinstance(t, dict) and "api_key" in t for t in data.values()):
-        raise SystemExit(f"[ragkit] api_key goes in {LOCAL_FILE}, not {CONFIG_FILE}, so git never commits it; see the lab's Setup")
+        raise SystemExit(f"[ragkit] your key must not be in {CONFIG_FILE}: put it in an environment variable and name "
+                         "that variable in api_key_env (see the lab's Setup)")
     unknown = set(data) - set(MODEL_TYPES)
     if unknown:
         raise SystemExit(f"[ragkit] {CONFIG_FILE}: unknown setting {sorted(unknown)[0]!r}; use the [llm], [embedding] and [reranker] sections")
@@ -113,11 +113,18 @@ def _model_config(data: dict) -> dict:
             if key not in OPTIONAL_KEYS and not table.get(key, "").strip():
                 raise SystemExit(f"[ragkit] {CONFIG_FILE}: [{section}] needs {key} = \"...\"")
         cfg[section] = {k: v.strip() for k, v in table.items()}
-    emb = cfg.get("embedding", {})
+        env = cfg[section].get("api_key_env", "")
+        if env and (not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", env) or env.startswith("AIza") or len(env) > 40):
+            raise SystemExit(f"[ragkit] {CONFIG_FILE}: [{section}] api_key_env takes the NAME of the environment variable "
+                             "that holds your key, such as GEMINI_API_KEY, not the key itself")
+    emb, llm = cfg.get("embedding", {}), cfg.get("llm", {})
     if emb.get("type") == "api" and not emb.get("base_url"):
-        if cfg.get("llm", {}).get("type") != "api":
+        if llm.get("type") != "api":
             raise SystemExit(f'[ragkit] {CONFIG_FILE}: [embedding] type = "api" needs base_url = "..." when the LLM is not an API')
-        emb["base_url"] = cfg["llm"]["base_url"]
+        emb["base_url"] = llm["base_url"]
+    # Same address as the LLM: same key, unless [embedding] names its own.
+    if emb.get("type") == "api" and "api_key_env" not in emb and emb["base_url"] == llm.get("base_url"):
+        emb["api_key_env"] = llm.get("api_key_env", "")
     return cfg
 
 
@@ -127,56 +134,42 @@ def _section(cfg: dict, section: str) -> dict:
     return cfg[section]
 
 
-def _api_key(base_url: str) -> str:
-    """
-    The api_key from ragkit.local.toml, next to this file or in the folder above
-    (rag-bootcamp-labs, so one file serves every module). The first file holding
-    a real key wins. A server on this machine (Ollama) may need none.
-    """
-    found = []
-    for path in (os.path.join(HERE, LOCAL_FILE), os.path.join(os.path.dirname(HERE), LOCAL_FILE)):
-        try:
-            with open(path, "rb") as fh:
-                raw = fh.read()
-        except FileNotFoundError:
-            continue
-        found.append(path)
-        try:  # Windows PowerShell 5.1 `>` writes UTF-16; Notepad may add a UTF-8 BOM
-            text = raw.decode("utf-16") if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else raw.decode("utf-8-sig")
-            key = tomllib.loads(text).get("api_key", "")
-        except UnicodeDecodeError as e:
-            raise SystemExit(f"[ragkit] {path} is not a text file ragkit can read: save it as UTF-8") from e
-        except tomllib.TOMLDecodeError as e:
-            raise SystemExit(f'[ragkit] {path} is not valid TOML ({e}). It should hold one line: api_key = "your-key"') from e
-        if isinstance(key, str) and key.strip() and key.strip() != "paste-your-key-here":
-            return key.strip()
-    if re.match(r"https?://(localhost|127\.0\.0\.1)[:/]", base_url):
-        return "none"
-    if found:
-        raise SystemExit(f'[ragkit] no API key in {" or ".join(found)}: it should hold api_key = "your-key" '
-                         "with your real key (see the lab's Setup)")
-    raise SystemExit(
-        f'[ragkit] no API key: create {LOCAL_FILE} in your rag-bootcamp-labs folder holding api_key = "your-key" '
-        "(see the lab's Setup)"
-    )
+def _api_key(env: str) -> str:
+    """The API key from the environment variable that api_key_env names ("" means no key)."""
+    if not env:
+        return "none"  # the OpenAI client needs some string; a server on this machine (Ollama) ignores it
+    key = os.environ.get(env, "").strip()
+    if not key:
+        raise SystemExit(f"[ragkit] {env} is not set: set it to your API key as the lab's Setup shows, "
+                         "then close your terminal and open a new one")
+    if key == "paste-your-key-here":
+        raise SystemExit(f"[ragkit] {env} still holds the placeholder: set it to your real API key as the lab's Setup "
+                         "shows, then close your terminal and open a new one")
+    return key
 
 
-def _openai_client(base_url: str):
+def _key_hint(env: str) -> str:
+    if env:
+        return f"check that {env} holds a valid key (after changing it, close your terminal and open a new one)"
+    return f"set api_key_env in {CONFIG_FILE} to the environment variable that holds your key"
+
+
+def _openai_client(base_url: str, env: str):
     try:
         from openai import OpenAI  # lazy import
     except ImportError as e:
         raise SystemExit("[ragkit] the openai package is missing: run `uv sync` in the lab folder") from e
-    return OpenAI(base_url=base_url, api_key=_api_key(base_url), timeout=60, max_retries=2)
+    return OpenAI(base_url=base_url, api_key=_api_key(env), timeout=60, max_retries=2)
 
 
-def _api_call(fn, model: str, base_url: str):
+def _api_call(fn, model: str, base_url: str, env: str):
     """Run one API request; turn the usual failures into a one-line fix."""
     import openai
 
     try:
         return fn()
     except (openai.AuthenticationError, openai.PermissionDeniedError) as e:
-        raise SystemExit(f"[ragkit] the API rejected your key ({e.status_code}): check api_key in {LOCAL_FILE}") from e
+        raise SystemExit(f"[ragkit] the API rejected your key ({e.status_code}): {_key_hint(env)}") from e
     except openai.RateLimitError as e:
         raise SystemExit(
             f"[ragkit] rate limit reached for {model}. On a free tier, wait a minute and run again; "
@@ -188,7 +181,7 @@ def _api_call(fn, model: str, base_url: str):
         raise SystemExit(f"[ragkit] could not reach {base_url} ({e}): check base_url in {CONFIG_FILE} and your connection") from e
     except openai.APIStatusError as e:
         if "api key" in str(e).lower():  # Gemini answers a bad key with 400
-            raise SystemExit(f"[ragkit] the API rejected your key: check api_key in {LOCAL_FILE}") from e
+            raise SystemExit(f"[ragkit] the API rejected your key: {_key_hint(env)}") from e
         raise SystemExit(f"[ragkit] {model} request failed ({e.status_code}): {str(e)[:300]}") from e
 
 
@@ -237,9 +230,9 @@ class APIEmbedder:
     BATCH = 50  # texts per request
     CACHE_DIR = os.path.join(HERE, ".ragkit_cache")
 
-    def __init__(self, base_url: str, model: str):
-        self.base_url, self.model_name = base_url, model
-        self.client = _openai_client(base_url)
+    def __init__(self, base_url: str, model: str, key_env: str = ""):
+        self.base_url, self.model_name, self.key_env = base_url, model, key_env
+        self.client = _openai_client(base_url, key_env)
         self.dim = None  # known after the first encode()
         tag = hashlib.sha256(f"{base_url}|{model}".encode()).hexdigest()[:12]
         self._cache_file = os.path.join(self.CACHE_DIR, f"{re.sub(r'[^A-Za-z0-9.-]', '_', model)}-{tag}.npz")
@@ -254,7 +247,7 @@ class APIEmbedder:
         for i in range(0, len(new), self.BATCH):
             part = new[i : i + self.BATCH]
             resp = _api_call(lambda: self.client.embeddings.create(model=self.model_name, input=part),
-                             self.model_name, self.base_url)
+                             self.model_name, self.base_url, self.key_env)
             if len(resp.data) != len(part):
                 raise SystemExit(f"[ragkit] {self.model_name} returned {len(resp.data)} vectors for {len(part)} texts")
             self._cache.update(zip(part, _l2_normalize(np.asarray([d.embedding for d in resp.data], np.float32))))
@@ -283,7 +276,7 @@ def get_embedder(verbose: bool = True):
 
     e = _section(_config(), "embedding")
     if e["type"] == "api":
-        emb, how = APIEmbedder(e["base_url"], e["model"]), "API"
+        emb, how = APIEmbedder(e["base_url"], e["model"], e.get("api_key_env", "")), "API"
     else:
         try:
             emb = FastEmbedEmbedder(e["model"])
@@ -334,15 +327,15 @@ def top_k(query_vec: np.ndarray, matrix: np.ndarray, k: int = 5) -> list[tuple[i
 class APILLM:
     """Any chat model behind an OpenAI-compatible API (Gemini, OpenAI, Claude, Ollama, ...)."""
 
-    def __init__(self, base_url: str, model: str):
-        self.base_url, self.model = base_url, model
-        self.client = _openai_client(base_url)
+    def __init__(self, base_url: str, model: str, key_env: str = ""):
+        self.base_url, self.model, self.key_env = base_url, model, key_env
+        self.client = _openai_client(base_url, key_env)
         self.name = model
 
     def generate(self, prompt: str, system: str | None = None) -> str:
         messages = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": prompt}]
         resp = _api_call(lambda: self.client.chat.completions.create(model=self.model, messages=messages),
-                         self.model, self.base_url)
+                         self.model, self.base_url, self.key_env)
         return (resp.choices[0].message.content or "").strip()
 
 
@@ -388,7 +381,7 @@ def get_llm(verbose: bool = True):
 
     c = _section(_config(), "llm")
     if c["type"] == "api":
-        _LLM, how = APILLM(c["base_url"], c["model"]), "API"
+        _LLM, how = APILLM(c["base_url"], c["model"], c.get("api_key_env", "")), "API"
     else:
         _LLM, how = CLILLM(c["command"], c.get("prompt_arg", "")), "command-line app"
     if verbose:

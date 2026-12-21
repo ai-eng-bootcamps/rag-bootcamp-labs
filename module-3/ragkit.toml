@@ -1,7 +1,9 @@
-# ragkit.toml - which embedding model the lab uses. Your key goes in ragkit.local.toml.
+# ragkit.toml - which embedding model the lab uses. Your API key stays
+# in the environment variable that api_key_env names.
 # The lab's Setup shows the settings for other providers.
 
 [embedding]
 type = "api"
 base_url = "https://generativelanguage.googleapis.com/v1beta/openai/"
 model = "gemini-embedding-2"
+api_key_env = "GEMINI_API_KEY"
