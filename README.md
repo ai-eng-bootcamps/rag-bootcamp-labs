@@ -2,7 +2,7 @@
 
 # RAG Bootcamp labs
 
-The lab files for the RAG Bootcamp: one folder per module with the toolkit and data that module's lab gives you. You write the rest by following the lab instructions on the course site.
+The lab files for the RAG Bootcamp: one folder per module with the files that module's lab gives you. You write the rest by following the lab instructions on the course site.
 
 ## Get started
 
@@ -31,7 +31,7 @@ Start in `module-0/`. Each module's lab works in that module's folder.
 
 ## Updating
 
-The labs get fixes and improvements over time. Before you start a module, run `git pull` in your clone. If you edited a provided file such as `ragkit.py`, run `git stash` first and `git stash pop` after; if you committed your work, use `git pull --rebase`. Files you created are untouched; git shows a conflict only where we changed a file you also changed.
+The labs get fixes and improvements over time. Before you start a module, run `git pull` in your clone. If you edited a provided file, run `git stash` first and `git stash pop` after; if you committed your work, use `git pull --rebase`. Files you created are untouched; git shows a conflict only where we changed a file you also changed.
 
 ## About this repository
 
