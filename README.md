@@ -28,6 +28,7 @@ Start in `module-0/`. Each module's lab works in that module's folder.
 | [`module-8/`](module-8/) | Advanced Patterns |
 | [`module-9/`](module-9/) | Production RAG: Cost, Freshness, and Security |
 | [`module-10/`](module-10/) | Operating RAG in Production (Capstone) |
+| [`module-11/`](module-11/) | Fine-Tuning for RAG |
 
 ## Updating
 

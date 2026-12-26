@@ -1,0 +1,1962 @@
+[
+ {
+  "id": "t1",
+  "question": "An employee of a company customer demands their personal data from us directly. Who has to answer?",
+  "relevant_docs": [
+   "ferry-subject-access.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t2",
+  "question": "Customer pasted a table from Excel with merged cells and it came out wrong.",
+  "relevant_docs": [
+   "quill-paste-sanitizer.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t3",
+  "question": "I typed the exact title of a note and it came up fifth in the results, below notes that only mention it.",
+  "relevant_docs": [
+   "lantern-title-boost.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t4",
+  "question": "Notes that I imported from another app years ago show the wrong creation date in the export.",
+  "relevant_docs": [
+   "ferry-markdown-timestamps.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t5",
+  "question": "How long after an import can missing images still be filled in from the uploaded file?",
+  "relevant_docs": [
+   "ferry-embed-mapping.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t6",
+  "question": "Large attachments keep failing to upload from a hotel wifi. Small ones work.",
+  "relevant_docs": [
+   "magpie-multipart-abort.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t7",
+  "question": "After upgrading to the new API version, note content comes back in a different format. Can we get Markdown again?",
+  "relevant_docs": [
+   "turnstile-v1-sunset.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t8",
+  "question": "My laptop was stolen. How do I sign it out of my account?",
+  "relevant_docs": [
+   "gatehouse-stamp-revoke.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t9",
+  "question": "Typing in my daily journal note, which is years long, has become very laggy.",
+  "relevant_docs": [
+   "quill-large-note-jank.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t10",
+  "question": "Reminders that are set for the full hour are often late for many users. What should we check?",
+  "relevant_docs": [
+   "foghorn-reminder-latency.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t11",
+  "question": "Can the do-not-disturb schedule follow my phone automatically when I travel?",
+  "relevant_docs": [
+   "foghorn-quiet-hours.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t12",
+  "question": "Do people from outside our company use up paid seats when we share notebooks with them?",
+  "relevant_docs": [
+   "trellis-guest-cap.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t13",
+  "question": "Can I add write permission to an API token I already created?",
+  "relevant_docs": [
+   "turnstile-scope-mismatch.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t14",
+  "question": "I am on the free plan and the app will not let me sign in on a fourth device.",
+  "relevant_docs": [
+   "kestrel-replica-cap.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t15",
+  "question": "Sync from my desktop is stuck behind one note with a big file. Do I have to delete the note?",
+  "relevant_docs": [
+   "kestrel-lane-quarantine.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t16",
+  "question": "How do I see whether a user's phone is registered to receive notifications?",
+  "relevant_docs": [
+   "foghorn-push-token.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t17",
+  "question": "Can I give an end-to-end encrypted notebook to someone else?",
+  "relevant_docs": [
+   "trellis-ownership-transfer.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t18",
+  "question": "If we sign out a stolen computer remotely, are the notes stored on it deleted?",
+  "relevant_docs": [
+   "gatehouse-stamp-revoke.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t19",
+  "question": "I do not want emails each time I am tagged in one busy notebook. Can I turn that off?",
+  "relevant_docs": [
+   "foghorn-mention-flood.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t20",
+  "question": "What is the right way to walk through a very large account with the API if it takes hours?",
+  "relevant_docs": [
+   "turnstile-cursor-expiry.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t21",
+  "question": "We restored the notes of a deleted notebook but they did not reappear. The notebook itself was deleted too.",
+  "relevant_docs": [
+   "almanac-bulk-lift.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t22",
+  "question": "All files in my export have today's date as their modification time on disk.",
+  "relevant_docs": [
+   "ferry-markdown-timestamps.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t23",
+  "question": "We are replacing the signing certificate of our identity provider next week. How do we avoid a login outage?",
+  "relevant_docs": [
+   "gatehouse-idp-cert-rollover.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t24",
+  "question": "A 500-page scanned PDF is not searchable at all, even after a day. Why?",
+  "relevant_docs": [
+   "lantern-ocr-backlog.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t25",
+  "question": "A member reinstalled everything and now others get a warning about them. They stopped receiving new encrypted notes. How is that resolved?",
+  "relevant_docs": [
+   "cinder-fingerprint-change.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t26",
+  "question": "Why can't I create a public link for a note in my encrypted notebook?",
+  "relevant_docs": [
+   "cinder-sealed-sharing-limits.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t27",
+  "question": "What is the largest file that can be attached to a note, and can it be raised for a customer?",
+  "relevant_docs": [
+   "magpie-multipart-abort.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t28",
+  "question": "A company with a huge amount of attachments cannot get a full export. It fails every time after an hour.",
+  "relevant_docs": [
+   "ferry-outbound-timeout.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t29",
+  "question": "How can I shrink the amount of space the notes app occupies on my computer?",
+  "relevant_docs": [
+   "marmot-wal-bloat.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t30",
+  "question": "Our identity provider's clock was a few minutes off and logins broke. Is there a quick workaround on your side until we fix it?",
+  "relevant_docs": [
+   "gatehouse-assertion-skew.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t31",
+  "question": "We removed two people from our team. Why did we not get any money back?",
+  "relevant_docs": [
+   "tollbooth-proration.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t32",
+  "question": "How can a very large account be exported in several pieces?",
+  "relevant_docs": [
+   "ferry-outbound-timeout.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t33",
+  "question": "An old phone was offline for half a year. After reconnecting, the app reloaded everything from scratch and some notes came back as conflicted copies. Why?",
+  "relevant_docs": [
+   "kestrel-oplog-trim.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t34",
+  "question": "Every word in my German note is underlined in red.",
+  "relevant_docs": [
+   "quill-spellcheck-locale.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t35",
+  "question": "Can the export write times in my own time zone?",
+  "relevant_docs": [
+   "ferry-markdown-timestamps.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t36",
+  "question": "I asked to change the email address I log in with and never got the confirmation message.",
+  "relevant_docs": [
+   "gatehouse-primary-address-change.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t37",
+  "question": "Customer wants to move their account to a new email address but the link says the address is already in use.",
+  "relevant_docs": [
+   "gatehouse-primary-address-change.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t38",
+  "question": "What happens, step by step, when a subscription renewal cannot be charged?",
+  "relevant_docs": [
+   "tollbooth-dunning-ladder.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t39",
+  "question": "A 150 MB video gets to about 80 percent and then the upload fails, every time, on my slow home internet.",
+  "relevant_docs": [
+   "magpie-multipart-abort.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t40",
+  "question": "I missed the payment emails and my plan lapsed a month ago. Can I get it back without signing up again?",
+  "relevant_docs": [
+   "tollbooth-dunning-ladder.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t41",
+  "question": "The upload of a zip that contains another zip is rejected immediately.",
+  "relevant_docs": [
+   "ferry-manifest-reject.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t42",
+  "question": "A Japanese user says the suggestion window closes by itself while they are still choosing characters.",
+  "relevant_docs": [
+   "quill-ime-composition.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t43",
+  "question": "The owner of an encrypted notebook kicked someone out and then went on holiday with their laptop switched off. Now others have decryption errors.",
+  "relevant_docs": [
+   "cinder-rotation-stuck.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t44",
+  "question": "Tables in my imported notes are broken: merged cells were split up.",
+  "relevant_docs": [
+   "ferry-transform-fidelity.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t45",
+  "question": "Customer's two-factor codes never work. They have double-checked that they type them correctly.",
+  "relevant_docs": [
+   "gatehouse-totp-drift.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t46",
+  "question": "After moving to a new phone with the transfer tool, the notes I wrote offline on the old one are not there.",
+  "relevant_docs": [
+   "marmot-den-key-lost.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t47",
+  "question": "A note that was dragged to a private notebook is still readable by the group it was shared with before.",
+  "relevant_docs": [
+   "trellis-grant-inheritance.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t48",
+  "question": "Customer on a yearly plan wants to pay monthly instead, starting now. How does that work?",
+  "relevant_docs": [
+   "tollbooth-term-switch.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t49",
+  "question": "We allowed example.com for sharing but invitations to people at eu.example.com are refused.",
+  "relevant_docs": [
+   "trellis-domain-allowlist.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t50",
+  "question": "Customer's notebook list is completely empty after their phone crashed mid-edit. The notes are still visible on the web. How do they get them back on the phone?",
+  "relevant_docs": [
+   "marmot-den-integrity.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t51",
+  "question": "I received the same daily summary email three times this morning.",
+  "relevant_docs": [
+   "foghorn-digest-duplicates.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t52",
+  "question": "How does changing the login email work and how long does the request stay open?",
+  "relevant_docs": [
+   "gatehouse-primary-address-change.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t53",
+  "question": "The PDF I exported shows little empty squares instead of some characters.",
+  "relevant_docs": [
+   "ferry-pdf-glyphs.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t54",
+  "question": "My notes list appears instantly on my new laptop but takes forever on the one with a hard disk drive.",
+  "relevant_docs": [
+   "marmot-cold-open-slow.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t55",
+  "question": "User cleared credentials in Android settings and the app lost its local notes. Can we restore that local data?",
+  "relevant_docs": [
+   "marmot-den-key-lost.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t56",
+  "question": "A customer's admin emails support asking us to freeze all deletion for their company. Can I just switch that on?",
+  "relevant_docs": [
+   "almanac-legal-hold.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t57",
+  "question": "Customer's Android phone without Google services never receives any alerts from the app.",
+  "relevant_docs": [
+   "foghorn-push-token.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t58",
+  "question": "Notifications are sent successfully according to our logs but the user sees nothing on their iPhone.",
+  "relevant_docs": [
+   "foghorn-push-token.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t59",
+  "question": "How do I undo a complete import that should not have happened?",
+  "relevant_docs": [
+   "ferry-rerun-duplicates.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t60",
+  "question": "What happens behind the scenes when a person is removed from an end-to-end encrypted notebook?",
+  "relevant_docs": [
+   "cinder-rotation-stuck.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t61",
+  "question": "Which emails does a user still receive after turning off all email?",
+  "relevant_docs": [
+   "foghorn-unsubscribe-scope.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t62",
+  "question": "Half of an encrypted notebook is unreadable for two team members since someone was removed from it last week.",
+  "relevant_docs": [
+   "cinder-rotation-stuck.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t63",
+  "question": "People we invited as \"can comment\" suddenly cannot add comments anymore.",
+  "relevant_docs": [
+   "trellis-commenter-role.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t64",
+  "question": "Customer says all our emails stopped. They once clicked a link at the bottom of a message.",
+  "relevant_docs": [
+   "foghorn-unsubscribe-scope.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t65",
+  "question": "Can we let one customer's export run longer than usual so it completes?",
+  "relevant_docs": [
+   "ferry-outbound-timeout.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t66",
+  "question": "We stopped receiving callbacks altogether and got an email that our subscription was paused.",
+  "relevant_docs": [
+   "turnstile-webhook-dlq.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t67",
+  "question": "After I removed a member from our encrypted notebook, some colleagues see \"cannot decrypt\" on part of the notes.",
+  "relevant_docs": [
+   "cinder-rotation-stuck.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t68",
+  "question": "How do I check whether a failed attachment download is a permissions problem or just an old link?",
+  "relevant_docs": [
+   "magpie-presign-expiry.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t69",
+  "question": "The court case is over. What happens to the old deleted notes once the freeze is removed?",
+  "relevant_docs": [
+   "almanac-legal-hold.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t70",
+  "question": "My reminder set for 9:00 arrived at 9:40.",
+  "relevant_docs": [
+   "foghorn-reminder-latency.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t71",
+  "question": "Customer's integration can list notebooks but every update or delete call fails with 403.",
+  "relevant_docs": [
+   "turnstile-scope-mismatch.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t72",
+  "question": "Which sharing features are unavailable once a notebook is end-to-end encrypted?",
+  "relevant_docs": [
+   "cinder-sealed-sharing-limits.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t73",
+  "question": "When our request to create a note times out and we try again, we end up with two notes. How do we prevent that?",
+  "relevant_docs": [
+   "turnstile-idempotency.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t74",
+  "question": "How quickly can a mass deletion be reversed, and do the restored notes keep their sharing settings?",
+  "relevant_docs": [
+   "almanac-bulk-lift.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t75",
+  "question": "Images in a customer's web app show as broken after the tab was left open overnight. A reload fixes it.",
+  "relevant_docs": [
+   "magpie-presign-expiry.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t76",
+  "question": "Customer asks us to delete thousands of duplicate notes that their integration created. Do we do that?",
+  "relevant_docs": [
+   "turnstile-idempotency.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t77",
+  "question": "Customer has one enormous note and every keystroke takes a noticeable moment to appear.",
+  "relevant_docs": [
+   "quill-large-note-jank.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t78",
+  "question": "If I refund a customer today, do they keep Pro until the end of the period they paid for?",
+  "relevant_docs": [
+   "tollbooth-refund.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t79",
+  "question": "A teammate accidentally deleted an entire notebook with 400 notes. How can we bring it all back?",
+  "relevant_docs": [
+   "almanac-bulk-lift.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t80",
+  "question": "What exactly stops being deleted when an account is under a preservation order?",
+  "relevant_docs": [
+   "almanac-legal-hold.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t81",
+  "question": "How can a user force search to match only on note titles?",
+  "relevant_docs": [
+   "lantern-title-boost.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t82",
+  "question": "I moved a note into our shared team notebook but my coworkers get a permission error when they open it.",
+  "relevant_docs": [
+   "trellis-grant-inheritance.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t83",
+  "question": "Customer keeps seeing deleted notes in search results. How do we get rid of them?",
+  "relevant_docs": [
+   "lantern-ghost-postings.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t84",
+  "question": "User says the app will not start anymore after their battery died while typing. They had notes that were not synced yet. What is the safe way to fix it?",
+  "relevant_docs": [
+   "marmot-den-integrity.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t85",
+  "question": "I signed in on a new phone four hours ago and it is still downloading my notes. Is that normal?",
+  "relevant_docs": [
+   "kestrel-catchup-slow.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t86",
+  "question": "Why would a renewal be billed two times?",
+  "relevant_docs": [
+   "tollbooth-double-capture.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t87",
+  "question": "Formulas show up as raw text with dollar signs on my phone instead of proper equations.",
+  "relevant_docs": [
+   "quill-math-blocks.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t88",
+  "question": "How do I verify that a customer's DNS records for sending email from their own domain are still correct?",
+  "relevant_docs": [
+   "foghorn-sender-domain.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t89",
+  "question": "I removed someone from a notebook five minutes ago and they can still open it.",
+  "relevant_docs": [
+   "trellis-acl-cache.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t90",
+  "question": "A person requested a copy of all their personal data, and part of it is in encrypted notebooks we cannot read. What do we send?",
+  "relevant_docs": [
+   "cinder-sealed-bundles.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t91",
+  "question": "What does the API do if we repeat a create request with the same key but different content?",
+  "relevant_docs": [
+   "turnstile-idempotency.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t92",
+  "question": "My reminders and alerts arrive in the middle of the night although I set do-not-disturb hours.",
+  "relevant_docs": [
+   "foghorn-quiet-hours.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t93",
+  "question": "One formula shows parts in red while everything else in it looks right.",
+  "relevant_docs": [
+   "quill-math-blocks.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t94",
+  "question": "Customer's phone delivers note reminders late when it is in power saving mode.",
+  "relevant_docs": [
+   "foghorn-reminder-latency.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t95",
+  "question": "Company admin says deactivating a user in their identity provider did not block that person in Nimbus. Why not?",
+  "relevant_docs": [
+   "gatehouse-scim-deprovision.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t96",
+  "question": "How many notifications can one person trigger for another by tagging them repeatedly?",
+  "relevant_docs": [
+   "foghorn-mention-flood.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t97",
+  "question": "Some attachments did not come across when we migrated from our previous notes tool, although the notes did.",
+  "relevant_docs": [
+   "ferry-embed-mapping.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t98",
+  "question": "An import stops right away complaining about broken XML. The customer downloaded the file on a flaky connection.",
+  "relevant_docs": [
+   "ferry-manifest-reject.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t99",
+  "question": "Is there a quick way to export only the text of all notes, without the files?",
+  "relevant_docs": [
+   "ferry-outbound-timeout.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t100",
+  "question": "How do I rebuild the local copy of my notes when the app cannot read it?",
+  "relevant_docs": [
+   "marmot-den-integrity.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t101",
+  "question": "The option to create a token with write access is greyed out for employees of one company. Why?",
+  "relevant_docs": [
+   "turnstile-scope-mismatch.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t102",
+  "question": "How do I check why emails to a specific address are not being sent?",
+  "relevant_docs": [
+   "foghorn-suppression-list.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t103",
+  "question": "Can support re-enable commenting for a company if a user asks us to?",
+  "relevant_docs": [
+   "trellis-commenter-role.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t104",
+  "question": "How do I find all customers who were double-billed in the last week?",
+  "relevant_docs": [
+   "tollbooth-double-capture.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t105",
+  "question": "Customer typed a long note, closed the app and the text was gone. Their disk was nearly full at the time. What happened?",
+  "relevant_docs": [
+   "marmot-low-disk-readonly.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t106",
+  "question": "How long do we have to respond to a privacy data request?",
+  "relevant_docs": [
+   "ferry-subject-access.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t107",
+  "question": "Why do search results contain entries that lead nowhere?",
+  "relevant_docs": [
+   "lantern-ghost-postings.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t108",
+  "question": "A notebook was encrypted on a powerful workstation and now low-end phones struggle to open it. What setting helps?",
+  "relevant_docs": [
+   "cinder-kdf-cost.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t109",
+  "question": "Our Zapier automation sometimes creates the same note twice.",
+  "relevant_docs": [
+   "turnstile-idempotency.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t110",
+  "question": "Which file layouts can be imported from other note-taking apps?",
+  "relevant_docs": [
+   "ferry-manifest-reject.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t111",
+  "question": "First sync after installing seems stuck at the same notebook for half an hour. Should the user start over?",
+  "relevant_docs": [
+   "kestrel-catchup-slow.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t112",
+  "question": "After a bulk move the access rights on the moved notes are wrong. How do I refresh them?",
+  "relevant_docs": [
+   "trellis-grant-inheritance.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t113",
+  "question": "Customer's imported notes contain blocks saying the content could not be read. Those parts were encrypted in the old app.",
+  "relevant_docs": [
+   "ferry-transform-fidelity.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t114",
+  "question": "After a customer repaired their DNS, some employees still receive nothing from us. What is left to clean up?",
+  "relevant_docs": [
+   "foghorn-sender-domain.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t115",
+  "question": "User wants specific notebooks to stay downloaded on their phone no matter how little storage is left. Is that possible?",
+  "relevant_docs": [
+   "marmot-pin-eviction.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t116",
+  "question": "How do I tell whether a 403 from the API is about the token or about the user's access to that notebook?",
+  "relevant_docs": [
+   "turnstile-scope-mismatch.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t117",
+  "question": "A PDF with detailed drawings never gets a preview picture.",
+  "relevant_docs": [
+   "magpie-thumbnailer.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t118",
+  "question": "Customer's payment failed last week. How long do they keep Pro before it is taken away?",
+  "relevant_docs": [
+   "tollbooth-dunning-ladder.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t119",
+  "question": "A user who flew to another time zone got two daily summaries on the same day.",
+  "relevant_docs": [
+   "foghorn-digest-duplicates.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t120",
+  "question": "Search ranking got worse for us last autumn: the obvious note is no longer first. Can it be adjusted for our company?",
+  "relevant_docs": [
+   "lantern-title-boost.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t121",
+  "question": "After importing from Evernote, many of my notes have a placeholder where the pictures used to be.",
+  "relevant_docs": [
+   "ferry-embed-mapping.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t122",
+  "question": "A broken integration keeps tagging people in a note and they are being spammed with alerts. How do I stop it right now?",
+  "relevant_docs": [
+   "foghorn-mention-flood.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t123",
+  "question": "Customer re-imported a folder of Markdown files after renaming it and everything got duplicated.",
+  "relevant_docs": [
+   "ferry-rerun-duplicates.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t124",
+  "question": "Text in an unusual font pasted from elsewhere is unreadable in the exported PDF.",
+  "relevant_docs": [
+   "ferry-pdf-glyphs.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t125",
+  "question": "Why did a login security alert arrive during my do-not-disturb hours?",
+  "relevant_docs": [
+   "foghorn-quiet-hours.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t126",
+  "question": "Does Nimbus keep a spare key for encrypted notebooks in case the user loses theirs?",
+  "relevant_docs": [
+   "cinder-passphrase-lost.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t127",
+  "question": "If the same Evernote file is imported again into the same notebook, do we get duplicates?",
+  "relevant_docs": [
+   "ferry-rerun-duplicates.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t128",
+  "question": "The app closes right after the logo appears, every time I open it, since my computer lost power yesterday.",
+  "relevant_docs": [
+   "marmot-den-integrity.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t129",
+  "question": "An import finished \"with warnings\". Where do I see which notes are affected?",
+  "relevant_docs": [
+   "ferry-embed-mapping.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t130",
+  "question": "My Evernote import fails within a few seconds of uploading the file.",
+  "relevant_docs": [
+   "ferry-manifest-reject.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t131",
+  "question": "Can a reminder get lost completely if it is not delivered on time?",
+  "relevant_docs": [
+   "foghorn-reminder-latency.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t132",
+  "question": "An image vanished from a live note two days ago. Can we still get the file back?",
+  "relevant_docs": [
+   "magpie-dedupe-refcount.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t133",
+  "question": "PDF export does not render a rare script that one of our customers writes in. Is there a workaround?",
+  "relevant_docs": [
+   "ferry-pdf-glyphs.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t134",
+  "question": "Can a company get a higher API limit for a week during a migration?",
+  "relevant_docs": [
+   "turnstile-bucket-exhaustion.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t135",
+  "question": "An employee at a company with SSO cannot change their email address in account settings. Why?",
+  "relevant_docs": [
+   "gatehouse-primary-address-change.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t136",
+  "question": "There are two charges for the same invoice. Which one do I refund, and how long does the money take to come back?",
+  "relevant_docs": [
+   "tollbooth-double-capture.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t137",
+  "question": "Customer updated to the latest version and is stuck on an upgrade screen. They want to reinstall. Should they?",
+  "relevant_docs": [
+   "marmot-migration-stuck.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t138",
+  "question": "Customer moved fifty notes to another notebook and the people who can see them are still the members of the old notebook.",
+  "relevant_docs": [
+   "trellis-grant-inheritance.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t139",
+  "question": "Search shows a note I deleted weeks ago. When I click it I get an error page.",
+  "relevant_docs": [
+   "lantern-ghost-postings.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t140",
+  "question": "Customer's 5 GB export file from their old notes app is refused. How can they bring it in?",
+  "relevant_docs": [
+   "ferry-manifest-reject.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t141",
+  "question": "Customer thinks somebody else is logged in to their account. How do I kick out all sessions?",
+  "relevant_docs": [
+   "gatehouse-stamp-revoke.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t142",
+  "question": "Why can't I undo my last edits after the app came back online?",
+  "relevant_docs": [
+   "quill-undo-reset.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t143",
+  "question": "I was charged twice for my subscription this month.",
+  "relevant_docs": [
+   "tollbooth-double-capture.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t144",
+  "question": "How do I measure why typing is slow in one particular note?",
+  "relevant_docs": [
+   "quill-large-note-jank.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t145",
+  "question": "Before unblocking sync for a device that was stuck for five weeks, is there anything to do so the attachments survive?",
+  "relevant_docs": [
+   "magpie-orphan-sweep.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t146",
+  "question": "My card was declined and now my account is back on the free plan. Did I lose my notes?",
+  "relevant_docs": [
+   "tollbooth-dunning-ladder.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t147",
+  "question": "How fast does a device lose access after we log it out remotely?",
+  "relevant_docs": [
+   "gatehouse-stamp-revoke.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t148",
+  "question": "I restored my new iPhone from a backup and the app asked me to log in again and is downloading everything from scratch.",
+  "relevant_docs": [
+   "marmot-den-key-lost.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t149",
+  "question": "I ran the import twice and now I have two copies of every note.",
+  "relevant_docs": [
+   "ferry-rerun-duplicates.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t150",
+  "question": "Does removing a device from the list of approved devices help a new device that is stuck waiting?",
+  "relevant_docs": [
+   "cinder-replica-enrolment.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t151",
+  "question": "I stopped getting notifications on my phone after restoring it from a backup.",
+  "relevant_docs": [
+   "foghorn-push-token.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t152",
+  "question": "The API search endpoint never returns notes from our encrypted notebook. Can that be enabled?",
+  "relevant_docs": [
+   "lantern-sealed-notebooks.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t153",
+  "question": "Customer thinks the latest release broke commenting for half of their team. How do I check?",
+  "relevant_docs": [
+   "trellis-commenter-role.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t154",
+  "question": "How do I find all notebooks in a company workspace whose owner no longer exists?",
+  "relevant_docs": [
+   "trellis-orphaned-notebook.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t155",
+  "question": "After reinstalling the app I no longer get alerts when someone mentions me.",
+  "relevant_docs": [
+   "foghorn-push-token.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t156",
+  "question": "If I bring back an old version and it was the wrong one, can I reverse that?",
+  "relevant_docs": [
+   "almanac-snapshot-restore.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t157",
+  "question": "How should a client label its requests so that retries are safe?",
+  "relevant_docs": [
+   "turnstile-idempotency.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t158",
+  "question": "Someone marked one of our emails as spam and now they do not receive invitations either. Can we undo that?",
+  "relevant_docs": [
+   "foghorn-suppression-list.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t159",
+  "question": "How long should it take for sharing permissions to update after a note is moved?",
+  "relevant_docs": [
+   "trellis-grant-inheritance.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t160",
+  "question": "How far back does version history go on each plan?",
+  "relevant_docs": [
+   "almanac-retention-by-sku.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t161",
+  "question": "Customer says search results are incomplete: an entire notebook seems to be invisible to search, while its notes open fine.",
+  "relevant_docs": [
+   "lantern-shard-rebuild.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t162",
+  "question": "What is included when someone requests all their data under privacy law, beyond their notes?",
+  "relevant_docs": [
+   "ferry-subject-access.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t163",
+  "question": "A broken automation deleted thousands of notes in a company workspace in ten minutes. What is the procedure?",
+  "relevant_docs": [
+   "almanac-bulk-lift.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t164",
+  "question": "Our lawyers say nothing in our workspace may be deleted while a lawsuit is running. Can you guarantee that?",
+  "relevant_docs": [
+   "almanac-legal-hold.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t165",
+  "question": "What happens when a user tags everyone in a notebook with hundreds of members?",
+  "relevant_docs": [
+   "foghorn-mention-flood.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t166",
+  "question": "Customer's company reset their Windows password and afterwards Nimbus acted like a fresh install. They had unsynced notes. Are the notes gone?",
+  "relevant_docs": [
+   "marmot-den-key-lost.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t167",
+  "question": "We cleaned the dead search results for a customer and they came back a week later. Who needs to look at that?",
+  "relevant_docs": [
+   "lantern-ghost-postings.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t168",
+  "question": "After migrating from another app, highlighted text lost its colour and checklists inside tables became plain text.",
+  "relevant_docs": [
+   "ferry-transform-fidelity.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t169",
+  "question": "How long after deleting notes does the used space go down?",
+  "relevant_docs": [
+   "magpie-quota-ledger-drift.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t170",
+  "question": "I am sure I typed the right password but it says too many attempts, try again later.",
+  "relevant_docs": [
+   "gatehouse-throttle-lockout.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t171",
+  "question": "How do I stop more duplicate summary emails from going out while we investigate?",
+  "relevant_docs": [
+   "foghorn-digest-duplicates.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t172",
+  "question": "Customer wants to reconnect a laptop that has been in a drawer since last year and has unsynced notes on it. What should they do first?",
+  "relevant_docs": [
+   "kestrel-oplog-trim.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t173",
+  "question": "A reminder was due during my do-not-disturb hours and came much later. Is that intended?",
+  "relevant_docs": [
+   "foghorn-reminder-latency.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t174",
+  "question": "Someone pasted a list tagging the whole department and everyone received dozens of emails.",
+  "relevant_docs": [
+   "foghorn-mention-flood.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t175",
+  "question": "Is there a way to make note names count more in search results for one customer?",
+  "relevant_docs": [
+   "lantern-title-boost.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t176",
+  "question": "Our compliance department wants to turn off commenting. What happens to existing comments and to people who had that role?",
+  "relevant_docs": [
+   "trellis-commenter-role.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t177",
+  "question": "I turned on a tablet I had not used for five months and the notes I had written on it offline disappeared after it synced.",
+  "relevant_docs": [
+   "kestrel-oplog-trim.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t178",
+  "question": "Can we take back summary emails that were sent twice?",
+  "relevant_docs": [
+   "foghorn-digest-duplicates.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t179",
+  "question": "How do I see when and how a user's email settings were changed?",
+  "relevant_docs": [
+   "foghorn-unsubscribe-scope.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t180",
+  "question": "While typing, the cursor suddenly moves to the beginning of the paragraph. I have a grammar checker plugin installed.",
+  "relevant_docs": [
+   "quill-caret-jump.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t181",
+  "question": "Can support switch a user's email notifications back on for them?",
+  "relevant_docs": [
+   "foghorn-unsubscribe-scope.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t182",
+  "question": "How long do deleted notes stay recoverable?",
+  "relevant_docs": [
+   "almanac-tombstone-sweep.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t183",
+  "question": "Which version of the mobile app is needed to display mathematical formulas?",
+  "relevant_docs": [
+   "quill-math-blocks.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t184",
+  "question": "Customer on a satellite connection cannot attach any file bigger than a few megabytes.",
+  "relevant_docs": [
+   "magpie-multipart-abort.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t185",
+  "question": "Customer's card statement shows two identical payments on the renewal date. How do I fix it?",
+  "relevant_docs": [
+   "tollbooth-double-capture.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t186",
+  "question": "How long should the initial download take for an account with 60,000 notes and lots of attachments?",
+  "relevant_docs": [
+   "kestrel-catchup-slow.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t187",
+  "question": "Customer's export from early February has the same value for the created and the changed date in every file.",
+  "relevant_docs": [
+   "ferry-markdown-timestamps.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t188",
+  "question": "We need to cut off a contractor's access today and the company has no automatic user provisioning. What do we do?",
+  "relevant_docs": [
+   "gatehouse-stamp-revoke.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t189",
+  "question": "How big can a single note get before the editor slows down?",
+  "relevant_docs": [
+   "quill-large-note-jank.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t190",
+  "question": "The dates in my exported Markdown files are several hours off.",
+  "relevant_docs": [
+   "ferry-markdown-timestamps.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t191",
+  "question": "Since last week all Nimbus emails to our staff land in the junk folder. We use our own company domain as sender.",
+  "relevant_docs": [
+   "foghorn-sender-domain.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t192",
+  "question": "I removed a large video from a note and my used storage did not go down. The note itself still exists.",
+  "relevant_docs": [
+   "almanac-snapshot-accounting.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t193",
+  "question": "After a forced shutdown the desktop app opens to a blank window. Is the local data damaged?",
+  "relevant_docs": [
+   "marmot-den-integrity.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t194",
+  "question": "Customer complains that recently edited notes always rank above the note whose name matches the search exactly.",
+  "relevant_docs": [
+   "lantern-title-boost.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t195",
+  "question": "User updated their expired credit card but still shows as unpaid. Can we trigger the payment again?",
+  "relevant_docs": [
+   "tollbooth-dunning-ladder.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t196",
+  "question": "Can support reactivate an expired API token?",
+  "relevant_docs": [
+   "turnstile-pat-expiry.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t197",
+  "question": "We are an EU business and were charged VAT. We have a valid VAT number now. Can we get the tax back?",
+  "relevant_docs": [
+   "tollbooth-tax-id.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t198",
+  "question": "The comment sidebar disappeared for some users in a company workspace after an admin changed settings.",
+  "relevant_docs": [
+   "trellis-commenter-role.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t199",
+  "question": "We copied the address of an attached image into our wiki and it stopped loading after a few minutes.",
+  "relevant_docs": [
+   "magpie-presign-expiry.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t200",
+  "question": "Several people who just bought a subscription report that nothing changed in their account. What is broken?",
+  "relevant_docs": [
+   "tollbooth-entitlement-lag.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t201",
+  "question": "My API token can read notes but creating one returns forbidden.",
+  "relevant_docs": [
+   "turnstile-scope-mismatch.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t202",
+  "question": "Can support force a user's phone to sync over cellular from our side?",
+  "relevant_docs": [
+   "kestrel-metered-hold.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t203",
+  "question": "I unsubscribed from one email and now I do not get sharing invitations or reminders by email either.",
+  "relevant_docs": [
+   "foghorn-unsubscribe-scope.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t204",
+  "question": "One device of a user is frozen in time: nothing new arrives and what they write on it does not reach the others. How do I unblock it?",
+  "relevant_docs": [
+   "kestrel-cursor-stall.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t205",
+  "question": "What happens to offline edits on a device that has not been online for more than three months?",
+  "relevant_docs": [
+   "kestrel-oplog-trim.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t206",
+  "question": "Thai-language team reports that looking up a single word returns no results even though the word is in many notes.",
+  "relevant_docs": [
+   "lantern-analyzer-cjk.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t207",
+  "question": "Customer moved to Japan and now gets no notifications during the day but plenty at night.",
+  "relevant_docs": [
+   "foghorn-quiet-hours.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t208",
+  "question": "Half of a company got their daily summary twice today. What went wrong?",
+  "relevant_docs": [
+   "foghorn-digest-duplicates.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t209",
+  "question": "A user wrote to support asking for a copy of all personal data we hold about them under GDPR. What do I do with the ticket?",
+  "relevant_docs": [
+   "ferry-subject-access.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t210",
+  "question": "My handwritten notes were turned into pictures by the import.",
+  "relevant_docs": [
+   "ferry-transform-fidelity.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t211",
+  "question": "I invited someone to an encrypted notebook and the invitation stays pending. They have never used Nimbus before.",
+  "relevant_docs": [
+   "cinder-sealed-sharing-limits.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t212",
+  "question": "Someone broke into a user's account and deleted everything. In what order do we secure the account and restore the notes?",
+  "relevant_docs": [
+   "almanac-bulk-lift.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t213",
+  "question": "A company changed its DNS provider and now emails we send on their behalf are rejected.",
+  "relevant_docs": [
+   "foghorn-sender-domain.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t214",
+  "question": "Attachments will not download on one computer whose clock is twenty minutes fast.",
+  "relevant_docs": [
+   "magpie-presign-expiry.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t215",
+  "question": "Icons that were pasted from a web page come out as boxes when the note is saved as PDF.",
+  "relevant_docs": [
+   "ferry-pdf-glyphs.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t216",
+  "question": "Customer's formulas sometimes turn back into code on an older phone until the note is reopened.",
+  "relevant_docs": [
+   "quill-math-blocks.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t217",
+  "question": "I typed for an hour and the history shows it as a single version. Is something missing?",
+  "relevant_docs": [
+   "almanac-snapshot-coalescing.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t218",
+  "question": "Setting up the app on a new laptop: the titles are there but the pictures and PDFs are still loading after hours.",
+  "relevant_docs": [
+   "kestrel-catchup-slow.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t219",
+  "question": "A user gets no emails from us at all, not even the password reset link.",
+  "relevant_docs": [
+   "foghorn-suppression-list.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t220",
+  "question": "Can support switch a user's account email by hand if they cannot access the new mailbox's confirmation?",
+  "relevant_docs": [
+   "gatehouse-primary-address-change.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t221",
+  "question": "A large company wants their unusual formatting kept during migration. Is there an option for that?",
+  "relevant_docs": [
+   "ferry-transform-fidelity.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t222",
+  "question": "Which team handles requests from people who want to know what information we store about them?",
+  "relevant_docs": [
+   "ferry-subject-access.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t223",
+  "question": "What can a user do about a note that became too long to edit comfortably?",
+  "relevant_docs": [
+   "quill-large-note-jank.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t224",
+  "question": "The \"can comment\" option is missing when I share an encrypted notebook.",
+  "relevant_docs": [
+   "cinder-sealed-sharing-limits.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t225",
+  "question": "Can we give one user more time for uploads on a very slow line?",
+  "relevant_docs": [
+   "magpie-multipart-abort.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t226",
+  "question": "How can I publish a single note from an end-to-end encrypted notebook to people outside?",
+  "relevant_docs": [
+   "cinder-sealed-sharing-limits.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t227",
+  "question": "Why does a company under a deletion freeze run out of storage faster?",
+  "relevant_docs": [
+   "almanac-legal-hold.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t228",
+  "question": "Search just shows \"something went wrong\" for a very large company account, especially when people type one or two letters.",
+  "relevant_docs": [
+   "lantern-query-timeout.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t229",
+  "question": "We re-enabled emails to a customer yesterday and today they are blocked again. Why?",
+  "relevant_docs": [
+   "foghorn-suppression-list.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t230",
+  "question": "Equations do not display for anyone inside our company network, but they do at home.",
+  "relevant_docs": [
+   "quill-math-blocks.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t231",
+  "question": "Customer ran out of storage during an import and the images in the later notes are missing. Do they have to import everything again?",
+  "relevant_docs": [
+   "ferry-embed-mapping.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t232",
+  "question": "Why does the app forget everything stored locally when a phone backup is restored onto a different handset?",
+  "relevant_docs": [
+   "marmot-den-key-lost.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t233",
+  "question": "Emoji are missing from a customer's PDF export.",
+  "relevant_docs": [
+   "ferry-pdf-glyphs.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t234",
+  "question": "Clicking a PDF in a note that was open in my browser since yesterday gives access denied.",
+  "relevant_docs": [
+   "magpie-presign-expiry.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t235",
+  "question": "Customer with a very large account says the first sync on a new computer takes most of a day. Can we speed it up?",
+  "relevant_docs": [
+   "kestrel-catchup-slow.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t236",
+  "question": "How can I bulk remove conflicted copies that are identical to the original note?",
+  "relevant_docs": [
+   "kestrel-fork-storm.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t237",
+  "question": "Messages sent in a company's name fail authentication. Can we send from our normal address in the meantime?",
+  "relevant_docs": [
+   "foghorn-sender-domain.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t238",
+  "question": "Can support finish the re-encryption of a notebook when the owner's computer is offline?",
+  "relevant_docs": [
+   "cinder-rotation-stuck.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t239",
+  "question": "Can we recover notes that were typed on a long-unused device and vanished when it finally went online?",
+  "relevant_docs": [
+   "kestrel-oplog-trim.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t240",
+  "question": "I asked for an export of all my notes yesterday and the email with the download link never came.",
+  "relevant_docs": [
+   "ferry-outbound-timeout.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t241",
+  "question": "A title of a removed confidential note still appears in search for a company that is in litigation. This needs to go.",
+  "relevant_docs": [
+   "lantern-ghost-postings.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t242",
+  "question": "Customer's mailbox was full for a few days and since then our messages do not reach them, though the mailbox works again.",
+  "relevant_docs": [
+   "foghorn-suppression-list.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t243",
+  "question": "My attachment was replaced by a tile saying the file was blocked.",
+  "relevant_docs": [
+   "magpie-scan-quarantine.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "t244",
+  "question": "Why did a second import create duplicates only for the notes that had been edited after the first import?",
+  "relevant_docs": [
+   "ferry-rerun-duplicates.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "t245",
+  "question": "Do-not-disturb times in the app seem to follow the wrong clock since I relocated.",
+  "relevant_docs": [
+   "foghorn-quiet-hours.md"
+  ],
+  "split": "held_out"
+ }
+]

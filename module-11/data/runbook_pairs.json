@@ -1,0 +1,662 @@
+[
+ {
+  "question": "I went back to the free plan and my older note versions disappeared. I have now upgraded again but they did not come back.",
+  "doc": "almanac-retention-by-sku.md"
+ },
+ {
+  "question": "Customer's plan lapsed by accident because of a failed payment. Can we stop their old version history from being deleted while they sort it out?",
+  "doc": "almanac-retention-by-sku.md"
+ },
+ {
+  "question": "If I cancel Pro, what happens to the history of my notes?",
+  "doc": "almanac-retention-by-sku.md"
+ },
+ {
+  "question": "Does version history use up my storage space?",
+  "doc": "almanac-snapshot-accounting.md"
+ },
+ {
+  "question": "Customer on Pro says files they took out of notes a year ago still count against their storage. Is that right?",
+  "doc": "almanac-snapshot-accounting.md"
+ },
+ {
+  "question": "Where do I see how much of a user's storage is taken by attachments that only exist in old versions?",
+  "doc": "almanac-snapshot-accounting.md"
+ },
+ {
+  "question": "Customer needs the exact text of a note as it was at a specific minute last week for a dispute. Is there any way?",
+  "doc": "almanac-snapshot-coalescing.md"
+ },
+ {
+  "question": "How often is a new version saved while someone is typing?",
+  "doc": "almanac-snapshot-coalescing.md"
+ },
+ {
+  "question": "Why does version history only show one version per day for last month?",
+  "doc": "almanac-snapshot-coalescing.md"
+ },
+ {
+  "question": "A user needs forty notes rolled back to how they were two days ago. Can that be done from our side?",
+  "doc": "almanac-snapshot-restore.md"
+ },
+ {
+  "question": "Customer's version history will not open for a note with years of edits. Can we restore an older version for them?",
+  "doc": "almanac-snapshot-restore.md"
+ },
+ {
+  "question": "I accidentally replaced the whole text of a note. How do I get yesterday's version back?",
+  "doc": "almanac-snapshot-restore.md"
+ },
+ {
+  "question": "The note was permanently removed last week, but the customer has an old laptop that has been switched off for two months. Does that help?",
+  "doc": "almanac-tombstone-sweep.md"
+ },
+ {
+  "question": "I deleted a note two months ago. Can it still be recovered?",
+  "doc": "almanac-tombstone-sweep.md"
+ },
+ {
+  "question": "A VIP customer asks us to restore a note from our database backups. What do we answer?",
+  "doc": "almanac-tombstone-sweep.md"
+ },
+ {
+  "question": "Customer asks whether a changed security code means someone is intercepting their encrypted notes.",
+  "doc": "cinder-fingerprint-change.md"
+ },
+ {
+  "question": "Why did a team member's security code change after they reset their password by email?",
+  "doc": "cinder-fingerprint-change.md"
+ },
+ {
+  "question": "The app warns me that the security code of a colleague in our encrypted notebook has changed. Should I worry?",
+  "doc": "cinder-fingerprint-change.md"
+ },
+ {
+  "question": "The app crashes on a customer's cheap phone right after they enter the passphrase of an encrypted notebook.",
+  "doc": "cinder-kdf-cost.md"
+ },
+ {
+  "question": "Why is opening an encrypted notebook so much slower on some devices than on others?",
+  "doc": "cinder-kdf-cost.md"
+ },
+ {
+  "question": "Unlocking my encrypted notebook takes almost a minute on my old Android phone but is instant on my PC.",
+  "doc": "cinder-kdf-cost.md"
+ },
+ {
+  "question": "I cannot remember my notebook passphrase but the notebook is still open on my desktop. What should I do right now?",
+  "doc": "cinder-passphrase-lost.md"
+ },
+ {
+  "question": "What was the printed sheet with 24 words that I got when I turned on encryption for?",
+  "doc": "cinder-passphrase-lost.md"
+ },
+ {
+  "question": "Customer begs us to recover an end-to-end encrypted notebook. Is there really nothing engineering can do?",
+  "doc": "cinder-passphrase-lost.md"
+ },
+ {
+  "question": "How do I get my encrypted notebook onto a second computer?",
+  "doc": "cinder-replica-enrolment.md"
+ },
+ {
+  "question": "Customer traded in their only phone and now the new one waits forever for approval to unlock encrypted notes.",
+  "doc": "cinder-replica-enrolment.md"
+ },
+ {
+  "question": "Where is the option to enter the passphrase instead of confirming a code on an old device?",
+  "doc": "cinder-replica-enrolment.md"
+ },
+ {
+  "question": "Can I export an encrypted notebook from the mobile app?",
+  "doc": "cinder-sealed-bundles.md"
+ },
+ {
+  "question": "The API returns unreadable content for notes in an encrypted notebook. Is there another way to get the text out?",
+  "doc": "cinder-sealed-bundles.md"
+ },
+ {
+  "question": "How can a customer export the contents of an end-to-end encrypted notebook?",
+  "doc": "cinder-sealed-bundles.md"
+ },
+ {
+  "question": "How much time difference between a customer's login server and ours do we tolerate, and can it be raised?",
+  "doc": "gatehouse-assertion-skew.md"
+ },
+ {
+  "question": "SSO sign-in fails for an entire organization with a message about the login response being from the future.",
+  "doc": "gatehouse-assertion-skew.md"
+ },
+ {
+  "question": "All users of one company get rejected at SSO login since their IT department patched the identity server over the weekend.",
+  "doc": "gatehouse-assertion-skew.md"
+ },
+ {
+  "question": "Customer's SSO logins all fail with an invalid signature error since yesterday. What changed?",
+  "doc": "gatehouse-idp-cert-rollover.md"
+ },
+ {
+  "question": "Single sign-on stopped working for everyone right after our IT team renewed a certificate in Okta.",
+  "doc": "gatehouse-idp-cert-rollover.md"
+ },
+ {
+  "question": "No admin of a company can sign in to upload the new SSO certificate. Can support install it for them?",
+  "doc": "gatehouse-idp-cert-rollover.md"
+ },
+ {
+  "question": "Former staff still have working accounts even though automatic user provisioning is turned on.",
+  "doc": "gatehouse-scim-deprovision.md"
+ },
+ {
+  "question": "One person seems to have two accounts in a company workspace, and removing them from the directory only affected one.",
+  "doc": "gatehouse-scim-deprovision.md"
+ },
+ {
+  "question": "An employee left last month and was removed in Okta, but can still open our team notebooks.",
+  "doc": "gatehouse-scim-deprovision.md"
+ },
+ {
+  "question": "Customer is locked out for hours although they did not try to log in at all. Someone else seems to be guessing their password.",
+  "doc": "gatehouse-throttle-lockout.md"
+ },
+ {
+  "question": "Can I unlock my account early after too many failed logins?",
+  "doc": "gatehouse-throttle-lockout.md"
+ },
+ {
+  "question": "A user keeps getting locked out again and again because of login attempts from unknown places. How can we protect them?",
+  "doc": "gatehouse-throttle-lockout.md"
+ },
+ {
+  "question": "Two-step verification codes stopped being accepted after I travelled and changed my phone's time by hand.",
+  "doc": "gatehouse-totp-drift.md"
+ },
+ {
+  "question": "The six-digit code from my authenticator app is always rejected as invalid, no matter how fast I type it.",
+  "doc": "gatehouse-totp-drift.md"
+ },
+ {
+  "question": "Could a wrong clock on a phone make login codes fail?",
+  "doc": "gatehouse-totp-drift.md"
+ },
+ {
+  "question": "Why would a single phone stop getting updates while the same account syncs fine on two other machines?",
+  "doc": "kestrel-cursor-stall.md"
+ },
+ {
+  "question": "I edited a note on my laptop an hour ago and my phone still shows the old text. The phone says everything is up to date.",
+  "doc": "kestrel-cursor-stall.md"
+ },
+ {
+  "question": "Customer's tablet stopped receiving changes made on other devices, but the app shows no error. What do I check?",
+  "doc": "kestrel-cursor-stall.md"
+ },
+ {
+  "question": "My notebook is full of duplicate conflicted copies and I never edited those notes on two devices.",
+  "doc": "kestrel-fork-storm.md"
+ },
+ {
+  "question": "A user suddenly has hundreds of notes named \"Conflicted copy\" that all appeared today. What causes that?",
+  "doc": "kestrel-fork-storm.md"
+ },
+ {
+  "question": "Customer's old desktop has the wrong year set in its date settings and now their account is flooded with conflict duplicates. How do we clean this up?",
+  "doc": "kestrel-fork-storm.md"
+ },
+ {
+  "question": "A single broken note seems to be blocking the whole upload queue on a user's laptop. Can we skip just that one?",
+  "doc": "kestrel-lane-quarantine.md"
+ },
+ {
+  "question": "Can I just wipe the stuck upload queue for a customer so sync starts again?",
+  "doc": "kestrel-lane-quarantine.md"
+ },
+ {
+  "question": "Customer attached a huge video to a note and now none of their newer edits from that computer are syncing. How do I get things moving?",
+  "doc": "kestrel-lane-quarantine.md"
+ },
+ {
+  "question": "Customer says sync stops whenever their phone is in battery saver mode. Is that a bug?",
+  "doc": "kestrel-metered-hold.md"
+ },
+ {
+  "question": "Android user reports the app never syncs in the background, only when they open it. What should they change?",
+  "doc": "kestrel-metered-hold.md"
+ },
+ {
+  "question": "My laptop does not sync while I am tethered to my phone's hotspot, but works at home.",
+  "doc": "kestrel-metered-hold.md"
+ },
+ {
+  "question": "I reinstalled the app on my phone and now it says I have too many devices. I did not add any.",
+  "doc": "kestrel-replica-cap.md"
+ },
+ {
+  "question": "Customer says they only use two devices but gets told they reached the device limit. Why?",
+  "doc": "kestrel-replica-cap.md"
+ },
+ {
+  "question": "How do I remove an old computer from a user's account so they can sign in on a new one without upgrading?",
+  "doc": "kestrel-replica-cap.md"
+ },
+ {
+  "question": "A Japanese customer says search almost never finds their notes unless they type the complete sentence.",
+  "doc": "lantern-analyzer-cjk.md"
+ },
+ {
+  "question": "After we change the language settings of search for a company, how long until their existing notes are findable?",
+  "doc": "lantern-analyzer-cjk.md"
+ },
+ {
+  "question": "Search works for my English notes but not for the ones written in Chinese.",
+  "doc": "lantern-analyzer-cjk.md"
+ },
+ {
+  "question": "I uploaded a scanned contract this morning and searching for words in it finds nothing.",
+  "doc": "lantern-ocr-backlog.md"
+ },
+ {
+  "question": "Customer on the free plan asks why search never finds text inside their PDFs.",
+  "doc": "lantern-ocr-backlog.md"
+ },
+ {
+  "question": "Search inside images stopped working for attachments added today. Older ones are fine.",
+  "doc": "lantern-ocr-backlog.md"
+ },
+ {
+  "question": "Search is fine for small teams but errors out for our biggest enterprise customer. What can we change for them?",
+  "doc": "lantern-query-timeout.md"
+ },
+ {
+  "question": "Why does typing a single letter in the search box return title matches only for one of our customers?",
+  "doc": "lantern-query-timeout.md"
+ },
+ {
+  "question": "Can we give searches more time to finish for a customer with a huge workspace?",
+  "doc": "lantern-query-timeout.md"
+ },
+ {
+  "question": "Search in the web app returns nothing from a customer's end-to-end encrypted notes. Is that a bug?",
+  "doc": "lantern-sealed-notebooks.md"
+ },
+ {
+  "question": "Search on my phone does not find anything in my encrypted notebook, although I unlocked it there.",
+  "doc": "lantern-sealed-notebooks.md"
+ },
+ {
+  "question": "Does text recognition for images work inside end-to-end encrypted notebooks?",
+  "doc": "lantern-sealed-notebooks.md"
+ },
+ {
+  "question": "How do I repair search for one notebook that stopped showing up in results?",
+  "doc": "lantern-shard-rebuild.md"
+ },
+ {
+  "question": "Part of a team's content is missing from search and there is no error message. Where do I look?",
+  "doc": "lantern-shard-rebuild.md"
+ },
+ {
+  "question": "Search finds notes in most of my notebooks but never anything from one particular notebook.",
+  "doc": "lantern-shard-rebuild.md"
+ },
+ {
+  "question": "How do I check a whole company account for attachments that are about to go missing?",
+  "doc": "magpie-dedupe-refcount.md"
+ },
+ {
+  "question": "A file disappeared from a note three weeks ago. Is there any place it might still exist?",
+  "doc": "magpie-dedupe-refcount.md"
+ },
+ {
+  "question": "Customer's note shows a missing attachment although the note was never edited. They had deleted a duplicate of it earlier.",
+  "doc": "magpie-dedupe-refcount.md"
+ },
+ {
+  "question": "The app crashed while I was adding a photo and the note never got it. What happens to the uploaded file?",
+  "doc": "magpie-orphan-sweep.md"
+ },
+ {
+  "question": "Why do attachments from a long-stuck upload queue disappear even though the files were fully uploaded?",
+  "doc": "magpie-orphan-sweep.md"
+ },
+ {
+  "question": "A customer's uploads were stuck for over a month. After we unblocked them, the notes arrived but their images are missing.",
+  "doc": "magpie-orphan-sweep.md"
+ },
+ {
+  "question": "I need space right now. Can I free it immediately after deleting notes?",
+  "doc": "magpie-quota-ledger-drift.md"
+ },
+ {
+  "question": "The storage meter of a user looks far too high. How do I recalculate it?",
+  "doc": "magpie-quota-ledger-drift.md"
+ },
+ {
+  "question": "Customer cannot upload anything because the storage limit is reached, but the account is nearly empty.",
+  "doc": "magpie-quota-ledger-drift.md"
+ },
+ {
+  "question": "Can a company get a permanent exception so their installer files are not blocked?",
+  "doc": "magpie-scan-quarantine.md"
+ },
+ {
+  "question": "Are files in end-to-end encrypted notebooks checked for viruses?",
+  "doc": "magpie-scan-quarantine.md"
+ },
+ {
+  "question": "Customer uploaded a password-protected zip and it cannot be opened by anyone. They insist it is harmless.",
+  "doc": "magpie-scan-quarantine.md"
+ },
+ {
+  "question": "We fixed the preview problem. How do I regenerate the missing previews for one user?",
+  "doc": "magpie-thumbnailer.md"
+ },
+ {
+  "question": "Customer's image previews are missing for some pictures. The files themselves are fine.",
+  "doc": "magpie-thumbnailer.md"
+ },
+ {
+  "question": "Previews are missing inside an encrypted notebook. Is that the same server problem?",
+  "doc": "magpie-thumbnailer.md"
+ },
+ {
+  "question": "Why does the app need so long to launch after it crashed last time, but is quick on other days?",
+  "doc": "marmot-cold-open-slow.md"
+ },
+ {
+  "question": "Customer's IT says their virus scanner slows down opening Nimbus every morning. Is there anything to configure?",
+  "doc": "marmot-cold-open-slow.md"
+ },
+ {
+  "question": "The app takes almost half a minute to show my notes after I start it on my old Windows PC.",
+  "doc": "marmot-cold-open-slow.md"
+ },
+ {
+  "question": "My phone is out of storage. Will the notes I write now be saved and synced later?",
+  "doc": "marmot-low-disk-readonly.md"
+ },
+ {
+  "question": "Why can't I edit notes when my laptop has less than 200 MB free, even though Nimbus itself is tiny?",
+  "doc": "marmot-low-disk-readonly.md"
+ },
+ {
+  "question": "Editing is blocked on a user's computer although they freed up plenty of disk space. What else could cause it?",
+  "doc": "marmot-low-disk-readonly.md"
+ },
+ {
+  "question": "How long can the one-time data upgrade after a new release take on a very large account?",
+  "doc": "marmot-migration-stuck.md"
+ },
+ {
+  "question": "User force-closed the app during the post-update upgrade screen. Will it start again from zero?",
+  "doc": "marmot-migration-stuck.md"
+ },
+ {
+  "question": "After updating the app it shows \"Updating your notes\" and the percentage has not moved for an hour.",
+  "doc": "marmot-migration-stuck.md"
+ },
+ {
+  "question": "Customer's phone is almost full and notes they opened yesterday now need an internet connection to open. Why?",
+  "doc": "marmot-pin-eviction.md"
+ },
+ {
+  "question": "I opened the app on a plane and most of my notes said they were not available offline, although I read them last week.",
+  "doc": "marmot-pin-eviction.md"
+ },
+ {
+  "question": "How do I make sure a notebook is always readable without a connection?",
+  "doc": "marmot-pin-eviction.md"
+ },
+ {
+  "question": "Customer complains that Nimbus takes up more and more disk space every week although they are not adding much.",
+  "doc": "marmot-wal-bloat.md"
+ },
+ {
+  "question": "Our user removed the home screen widget and the app's size on the phone dropped by gigabytes. What is the explanation?",
+  "doc": "marmot-wal-bloat.md"
+ },
+ {
+  "question": "Why is the app using 9 GB on my iPhone when I only have a few hundred text notes?",
+  "doc": "marmot-wal-bloat.md"
+ },
+ {
+  "question": "My cursor keeps jumping to the top of the note while someone else is editing it.",
+  "doc": "quill-caret-jump.md"
+ },
+ {
+  "question": "How do I find out whether a browser add-on is causing the cursor to jump around in the editor?",
+  "doc": "quill-caret-jump.md"
+ },
+ {
+  "question": "Customer loses their typing position whenever a colleague restores an older version of the same note.",
+  "doc": "quill-caret-jump.md"
+ },
+ {
+  "question": "Is there a temporary setting for one user whose Japanese typing is scrambled in the editor?",
+  "doc": "quill-ime-composition.md"
+ },
+ {
+  "question": "Customer reports garbled text when writing with an East Asian keyboard. What details do I need to collect?",
+  "doc": "quill-ime-composition.md"
+ },
+ {
+  "question": "When I type Korean in the web app, letters get doubled or the last consonant goes missing.",
+  "doc": "quill-ime-composition.md"
+ },
+ {
+  "question": "Footnotes and tracked changes disappear when pasting from a word processor. Is that data loss?",
+  "doc": "quill-paste-sanitizer.md"
+ },
+ {
+  "question": "Is there a way to paste content from a document so that it looks exactly like the original?",
+  "doc": "quill-paste-sanitizer.md"
+ },
+ {
+  "question": "Which kinds of formatting are kept when text is pasted into a note?",
+  "doc": "quill-paste-sanitizer.md"
+ },
+ {
+  "question": "Customer writes in French but the spell checker treats the text as English.",
+  "doc": "quill-spellcheck-locale.md"
+ },
+ {
+  "question": "How do I change the language used for spell checking in a single note?",
+  "doc": "quill-spellcheck-locale.md"
+ },
+ {
+  "question": "We write in two languages. Can the editor check each paragraph in the right one?",
+  "doc": "quill-spellcheck-locale.md"
+ },
+ {
+  "question": "How can someone go back to earlier text when the undo shortcut no longer works?",
+  "doc": "quill-undo-reset.md"
+ },
+ {
+  "question": "Customer says undo sometimes does nothing in a shared note. Did they lose their changes?",
+  "doc": "quill-undo-reset.md"
+ },
+ {
+  "question": "Does a newer version of the app keep the undo history after a connection drop?",
+  "doc": "quill-undo-reset.md"
+ },
+ {
+  "question": "Upgrade was purchased but the paid features are not unlocked. The customer has a receipt from the card company.",
+  "doc": "tollbooth-entitlement-lag.md"
+ },
+ {
+  "question": "After we fix a missing upgrade on our side, how quickly does the app show the new plan?",
+  "doc": "tollbooth-entitlement-lag.md"
+ },
+ {
+  "question": "I paid for Pro twenty minutes ago and the app still says I am on the Free plan.",
+  "doc": "tollbooth-entitlement-lag.md"
+ },
+ {
+  "question": "How is the charge calculated when a new user is added to a Team plan partway through the year?",
+  "doc": "tollbooth-proration.md"
+ },
+ {
+  "question": "We added a team member in the middle of the billing period and got a separate small invoice for a strange amount.",
+  "doc": "tollbooth-proration.md"
+ },
+ {
+  "question": "Finance wants to know what a 31.56 charge on our account is for.",
+  "doc": "tollbooth-proration.md"
+ },
+ {
+  "question": "What is our refund policy for annual subscriptions and how do I issue one?",
+  "doc": "tollbooth-refund.md"
+ },
+ {
+  "question": "I bought the yearly plan by accident three days ago. Can I get my money back?",
+  "doc": "tollbooth-refund.md"
+ },
+ {
+  "question": "Customer wants a refund for a monthly payment. Are we allowed to do that?",
+  "doc": "tollbooth-refund.md"
+ },
+ {
+  "question": "Customer in Germany forgot to enter their tax number before paying. How do I give them a corrected invoice?",
+  "doc": "tollbooth-tax-id.md"
+ },
+ {
+  "question": "Will our tax registration number appear on invoices from now on, once it is saved in the billing settings?",
+  "doc": "tollbooth-tax-id.md"
+ },
+ {
+  "question": "How far back can invoices be reissued with company tax details added?",
+  "doc": "tollbooth-tax-id.md"
+ },
+ {
+  "question": "I switched from monthly to yearly billing and was charged less than 80 dollars. Is that a mistake?",
+  "doc": "tollbooth-term-switch.md"
+ },
+ {
+  "question": "Can the leftover credit from changing billing period be paid out to my card?",
+  "doc": "tollbooth-term-switch.md"
+ },
+ {
+  "question": "I changed to monthly payments but the app says the change is pending. When does it happen?",
+  "doc": "tollbooth-term-switch.md"
+ },
+ {
+  "question": "We unshared a notebook an hour ago and the removed person still has access in the browser. Is something broken?",
+  "doc": "trellis-acl-cache.md"
+ },
+ {
+  "question": "After being removed from a notebook, does the person keep the notes that were already downloaded to their laptop?",
+  "doc": "trellis-acl-cache.md"
+ },
+ {
+  "question": "How do I make an access removal take effect immediately for one notebook?",
+  "doc": "trellis-acl-cache.md"
+ },
+ {
+  "question": "Sharing with outsiders is blocked at a customer, yet public links still work. Is that expected?",
+  "doc": "trellis-domain-allowlist.md"
+ },
+ {
+  "question": "Employee cannot invite a partner from another company. The error message does not explain why.",
+  "doc": "trellis-domain-allowlist.md"
+ },
+ {
+  "question": "How can a company restrict sharing to a list of approved email domains?",
+  "doc": "trellis-domain-allowlist.md"
+ },
+ {
+  "question": "How many outside collaborators can a company with 40 paid users have?",
+  "doc": "trellis-guest-cap.md"
+ },
+ {
+  "question": "Customer says they only share with a handful of clients but hit the external user limit. Why?",
+  "doc": "trellis-guest-cap.md"
+ },
+ {
+  "question": "We cannot invite any more external people to our workspace. It says a limit was reached.",
+  "doc": "trellis-guest-cap.md"
+ },
+ {
+  "question": "An employee's account was deleted and their notebooks are stuck. Who can take them over?",
+  "doc": "trellis-orphaned-notebook.md"
+ },
+ {
+  "question": "The person who created our team notebook left the company and now nobody can add members or rename it.",
+  "doc": "trellis-orphaned-notebook.md"
+ },
+ {
+  "question": "A friend deleted their personal account and I am still an editor on their notebook. What happens to it?",
+  "doc": "trellis-orphaned-notebook.md"
+ },
+ {
+  "question": "How do I hand over a notebook to a colleague so that they become its owner?",
+  "doc": "trellis-ownership-transfer.md"
+ },
+ {
+  "question": "The owner of a notebook is on long leave and cannot be reached. Can the company admin make someone else the owner?",
+  "doc": "trellis-ownership-transfer.md"
+ },
+ {
+  "question": "I tried to accept ownership of a notebook and it was refused because of my storage limit.",
+  "doc": "trellis-ownership-transfer.md"
+ },
+ {
+  "question": "Customer's nightly script that copies all notes is throttled halfway through. Is there a cheaper way to read in bulk?",
+  "doc": "turnstile-bucket-exhaustion.md"
+ },
+ {
+  "question": "What are the API request limits per plan, and how fast do they reset?",
+  "doc": "turnstile-bucket-exhaustion.md"
+ },
+ {
+  "question": "Five different tools at our company share one API token and constantly hit the limit. What do you recommend?",
+  "doc": "turnstile-bucket-exhaustion.md"
+ },
+ {
+  "question": "How long can I wait between requesting two pages of results from the API?",
+  "doc": "turnstile-cursor-expiry.md"
+ },
+ {
+  "question": "Our export script downloads each note's attachments between pages and then the next page request is rejected.",
+  "doc": "turnstile-cursor-expiry.md"
+ },
+ {
+  "question": "Can we get more than 100 notes per API page so the listing finishes faster?",
+  "doc": "turnstile-cursor-expiry.md"
+ },
+ {
+  "question": "A script that worked for a year suddenly gets 401 unauthorized from the API.",
+  "doc": "turnstile-pat-expiry.md"
+ },
+ {
+  "question": "How do I find out why a customer's API token is being rejected?",
+  "doc": "turnstile-pat-expiry.md"
+ },
+ {
+  "question": "I changed my account password yesterday and all my API tokens stopped working.",
+  "doc": "turnstile-pat-expiry.md"
+ },
+ {
+  "question": "We received an email saying our integration uses an old API version. What do we have to change?",
+  "doc": "turnstile-v1-sunset.md"
+ },
+ {
+  "question": "How do I see which of a customer's tokens still call the old API?",
+  "doc": "turnstile-v1-sunset.md"
+ },
+ {
+  "question": "Our integration got service unavailable errors for one hour on a Tuesday afternoon and then recovered. Is that an outage?",
+  "doc": "turnstile-v1-sunset.md"
+ },
+ {
+  "question": "Our server was down for three hours and we missed the change notifications Nimbus sends us. Can they be sent again?",
+  "doc": "turnstile-webhook-dlq.md"
+ },
+ {
+  "question": "How many times does Nimbus retry a failed callback to our endpoint before giving up?",
+  "doc": "turnstile-webhook-dlq.md"
+ },
+ {
+  "question": "If missed callbacks are sent again, will our system process some events twice?",
+  "doc": "turnstile-webhook-dlq.md"
+ }
+]

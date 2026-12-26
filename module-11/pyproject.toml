@@ -1,0 +1,19 @@
+[project]
+name = "module-11-lab"
+version = "0.1.0"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "fastembed==0.9.1",
+    "numpy==2.4.6",
+    "sentence-transformers==6.3.0",
+    "torch==2.16.0",
+]
+
+# torch comes from PyTorch's CPU-only index, so Linux does not download GPU libraries.
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

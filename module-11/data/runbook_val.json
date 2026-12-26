@@ -1,0 +1,882 @@
+[
+ {
+  "id": "v1",
+  "question": "Is it a good idea to restart the sync servers when they are overloaded and everyone is stuck?",
+  "relevant_docs": [
+   "kestrel-relay-brownout.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v2",
+  "question": "Can we temporarily keep a copy of a European customer's files in Asia so their travelling staff get faster downloads?",
+  "relevant_docs": [
+   "magpie-region-pinning.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v3",
+  "question": "Changes from my work computer never show up on my home computer anymore, even though both are online.",
+  "relevant_docs": [
+   "kestrel-cursor-stall.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v4",
+  "question": "The app's storage use on my Mac keeps growing. I never close it. Could that be related?",
+  "relevant_docs": [
+   "marmot-wal-bloat.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v5",
+  "question": "Will the images come back too when a note is rolled back to an earlier version?",
+  "relevant_docs": [
+   "almanac-snapshot-restore.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v6",
+  "question": "Does a wiped browser count as another device against the free plan's limit?",
+  "relevant_docs": [
+   "kestrel-replica-cap.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v7",
+  "question": "What should collaborators do when their screens show different content for one note?",
+  "relevant_docs": [
+   "quill-op-divergence.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v8",
+  "question": "I exported all my data and the zip does not contain my encrypted notebook.",
+  "relevant_docs": [
+   "cinder-sealed-bundles.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v9",
+  "question": "Our colleague in Singapore says text loads instantly but pictures and files take forever. We are a European company.",
+  "relevant_docs": [
+   "magpie-region-pinning.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v10",
+  "question": "Customer's bank shows the payment went through but their account was not upgraded. How do I push it through?",
+  "relevant_docs": [
+   "tollbooth-entitlement-lag.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v11",
+  "question": "An account lost Pro right after the bank pulled the money back. Can support restore it?",
+  "relevant_docs": [
+   "tollbooth-chargeback.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v12",
+  "question": "The app has been preparing my data since the update and my phone keeps going to sleep. Is it broken?",
+  "relevant_docs": [
+   "marmot-migration-stuck.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v13",
+  "question": "How can we see when and why a user's encryption identity was replaced?",
+  "relevant_docs": [
+   "cinder-fingerprint-change.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v14",
+  "question": "My notes only update when I am on wifi. On mobile data nothing comes through.",
+  "relevant_docs": [
+   "kestrel-metered-hold.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v15",
+  "question": "After a rollback of a team note, several conflicted copies appeared in the notebook. Is our work lost?",
+  "relevant_docs": [
+   "almanac-restore-fork.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v16",
+  "question": "Why did a link to a note stop working after the note was moved to another notebook?",
+  "relevant_docs": [
+   "trellis-link-token.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v17",
+  "question": "Search results are behind today. New notes take ages to become findable. What should on-call look at?",
+  "relevant_docs": [
+   "lantern-ingest-lag.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v18",
+  "question": "How can I see which uploaded files of a company will be cleaned up in the coming week?",
+  "relevant_docs": [
+   "magpie-orphan-sweep.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v19",
+  "question": "One big company did a mass edit and now sync is slow for all other customers too. How do we stop that?",
+  "relevant_docs": [
+   "kestrel-relay-brownout.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v20",
+  "question": "The cardholder cancelled the dispute. How long until their plan works again?",
+  "relevant_docs": [
+   "tollbooth-chargeback.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v21",
+  "question": "I deleted lots of notes with big attachments last week and my storage still shows as full.",
+  "relevant_docs": [
+   "magpie-quota-ledger-drift.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v22",
+  "question": "Every note I touch on my laptop turns into a conflicted copy. The other devices are fine.",
+  "relevant_docs": [
+   "kestrel-fork-storm.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v23",
+  "question": "The public link I sent to a client last month now shows a not found page.",
+  "relevant_docs": [
+   "trellis-link-token.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v24",
+  "question": "Can support reactivate an expired public link so the address stays the same?",
+  "relevant_docs": [
+   "trellis-link-token.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v25",
+  "question": "We fixed the overload ten minutes ago but users still report that their apps have not resumed syncing. Why the delay?",
+  "relevant_docs": [
+   "kestrel-relay-brownout.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v26",
+  "question": "What can a user do before a business trip so that attachments open quickly far from home?",
+  "relevant_docs": [
+   "magpie-region-pinning.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v27",
+  "question": "Our endpoint was offline for two weeks. How do we catch up on what changed in the meantime?",
+  "relevant_docs": [
+   "turnstile-webhook-dlq.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v28",
+  "question": "How many wrong passwords before an account gets temporarily blocked, and for how long?",
+  "relevant_docs": [
+   "gatehouse-throttle-lockout.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v29",
+  "question": "Why can't I search my encrypted notebook in the browser? On my laptop app it works.",
+  "relevant_docs": [
+   "lantern-sealed-notebooks.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v30",
+  "question": "Our accountant needs our VAT number printed on last quarter's invoices. Can you change them?",
+  "relevant_docs": [
+   "tollbooth-tax-id.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v31",
+  "question": "Our company laptops keep user profiles on a file server and Nimbus shows \"database is locked\" at startup.",
+  "relevant_docs": [
+   "marmot-network-home.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v32",
+  "question": "Typing Chinese in notes broke after a Chrome update last week.",
+  "relevant_docs": [
+   "quill-ime-composition.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v33",
+  "question": "Can the unlock time of an encrypted notebook be reduced without re-encrypting all notes?",
+  "relevant_docs": [
+   "cinder-kdf-cost.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v34",
+  "question": "Why did some companies not notice their identity provider's certificate change while others were locked out?",
+  "relevant_docs": [
+   "gatehouse-idp-cert-rollover.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v35",
+  "question": "IT admin asks how to make the app keep its data on the local disk instead of the redirected AppData folder.",
+  "relevant_docs": [
+   "marmot-network-home.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v36",
+  "question": "We rebuilt a user's local data three times and it breaks again within a week. Their home folder is on a network share.",
+  "relevant_docs": [
+   "marmot-network-home.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v37",
+  "question": "Part of what I typed during a co-editing session was moved into a conflicted copy after the note suddenly reloaded.",
+  "relevant_docs": [
+   "quill-op-divergence.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v38",
+  "question": "Our integration keeps getting \"too many requests\" errors from the API.",
+  "relevant_docs": [
+   "turnstile-bucket-exhaustion.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v39",
+  "question": "Do users get a warning before a downgrade removes their old versions?",
+  "relevant_docs": [
+   "almanac-retention-by-sku.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v40",
+  "question": "My coworker and I are both in the same note and we see different text, even after waiting.",
+  "relevant_docs": [
+   "quill-op-divergence.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v41",
+  "question": "A spreadsheet with macros is flagged as dangerous after upload. How do we decide whether to unblock it?",
+  "relevant_docs": [
+   "magpie-scan-quarantine.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v42",
+  "question": "One note refuses to upload and since then nothing I write after it reaches my other devices either.",
+  "relevant_docs": [
+   "kestrel-lane-quarantine.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v43",
+  "question": "How can a user stop old versions from holding on to big attachments, without losing the text history?",
+  "relevant_docs": [
+   "almanac-snapshot-accounting.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v44",
+  "question": "After an Android system update, fingerprint unlock for encrypted notes was switched off by itself.",
+  "relevant_docs": [
+   "cinder-biometric-unlock.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v45",
+  "question": "Startup is very slow on a customer's budget Android phone with a big account. What can they try?",
+  "relevant_docs": [
+   "marmot-cold-open-slow.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v46",
+  "question": "Customer asks in which country their attachments are stored.",
+  "relevant_docs": [
+   "magpie-region-pinning.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v47",
+  "question": "Can support add our new office's network range so API access works from there?",
+  "relevant_docs": [
+   "turnstile-ip-allowlist.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v48",
+  "question": "Several notebooks dropped out of search results on the same day. Could that be a hardware problem?",
+  "relevant_docs": [
+   "lantern-shard-rebuild.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v49",
+  "question": "A customer with tens of millions of notes says search fails with an error whenever they use a wildcard at the start.",
+  "relevant_docs": [
+   "lantern-query-timeout.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v50",
+  "question": "A long-standing company customer got frozen because someone in their finance department contested a payment. Who can unfreeze it early?",
+  "relevant_docs": [
+   "tollbooth-chargeback.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v51",
+  "question": "A user's hardware security token generates codes that are refused more and more often. It is a few years old.",
+  "relevant_docs": [
+   "gatehouse-totp-drift.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v52",
+  "question": "When I copy from Word into a note, the colours and fonts are gone.",
+  "relevant_docs": [
+   "quill-paste-sanitizer.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v53",
+  "question": "How do I turn fingerprint unlock back on for an encrypted notebook?",
+  "relevant_docs": [
+   "cinder-biometric-unlock.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v54",
+  "question": "Notes show only their titles when I have no signal. The content is gone until I am back online. Did I lose it?",
+  "relevant_docs": [
+   "marmot-pin-eviction.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v55",
+  "question": "How long do public links stay valid for a company account?",
+  "relevant_docs": [
+   "trellis-link-token.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v56",
+  "question": "After moving our integration to another data center every request fails with 403, although the token is valid.",
+  "relevant_docs": [
+   "turnstile-ip-allowlist.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v57",
+  "question": "Customers report that notes created in the last couple of hours are missing from search results on the web.",
+  "relevant_docs": [
+   "lantern-ingest-lag.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v58",
+  "question": "How do we fix search for an older account that writes in Korean?",
+  "relevant_docs": [
+   "lantern-analyzer-cjk.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v59",
+  "question": "How can I get back one paragraph from an older version without disturbing people who are editing the note right now?",
+  "relevant_docs": [
+   "almanac-restore-fork.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v60",
+  "question": "Ctrl+Z stops working right after my wifi reconnects.",
+  "relevant_docs": [
+   "quill-undo-reset.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v61",
+  "question": "Sync seems to be down for everyone this morning. What should the on-call person do first?",
+  "relevant_docs": [
+   "kestrel-relay-brownout.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v62",
+  "question": "What happens to the days I already paid for this month when I move to annual billing?",
+  "relevant_docs": [
+   "tollbooth-term-switch.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v63",
+  "question": "What is the fastest way to block a departed employee while we work out why the automatic removal failed?",
+  "relevant_docs": [
+   "gatehouse-scim-deprovision.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v64",
+  "question": "Listing all notes through the API fails partway with a 410 Gone error.",
+  "relevant_docs": [
+   "turnstile-cursor-expiry.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v65",
+  "question": "A company wants to move all its data from the US to the EU. How is that done?",
+  "relevant_docs": [
+   "magpie-region-pinning.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v66",
+  "question": "An admin added a user by mistake and removed them the same day, but was still charged. Can that be undone?",
+  "relevant_docs": [
+   "tollbooth-proration.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v67",
+  "question": "I duplicated a note, later deleted the copy, and now the picture in the original is gone.",
+  "relevant_docs": [
+   "magpie-dedupe-refcount.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v68",
+  "question": "Why does search on my phone find my newest note while search in the browser does not?",
+  "relevant_docs": [
+   "lantern-ingest-lag.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v69",
+  "question": "Two people editing together ended up with different versions of the note on their screens, and both were online.",
+  "relevant_docs": [
+   "quill-op-divergence.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v70",
+  "question": "I tried to share a notebook with a Gmail address and it says this is not allowed by my organization.",
+  "relevant_docs": [
+   "trellis-domain-allowlist.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v71",
+  "question": "Photos taken with my new iPhone show up as grey boxes in my notes, but I can still download them.",
+  "relevant_docs": [
+   "magpie-thumbnailer.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v72",
+  "question": "I forgot the passphrase of my encrypted notebook. Can support reset it?",
+  "relevant_docs": [
+   "cinder-passphrase-lost.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v73",
+  "question": "The version history has no entry for what I wrote at 14:32 today. It jumps from 14:10 to 15:05.",
+  "relevant_docs": [
+   "almanac-snapshot-coalescing.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v74",
+  "question": "A vendor's tool that connects to our workspace stopped working when the vendor changed its servers.",
+  "relevant_docs": [
+   "turnstile-ip-allowlist.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v75",
+  "question": "Lots of customers are writing in at the same time saying sync is paused and the spinning arrow never stops. What is going on?",
+  "relevant_docs": [
+   "kestrel-relay-brownout.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v76",
+  "question": "Nobody at our company can log in with single sign-on this morning. The error says the response is not yet valid.",
+  "relevant_docs": [
+   "gatehouse-assertion-skew.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v77",
+  "question": "An employee lost access to their authenticator. Can their company admin vouch for them?",
+  "relevant_docs": [
+   "gatehouse-lost-factor.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v78",
+  "question": "Why does it take a full day before support turns off two-factor for someone who lost their device?",
+  "relevant_docs": [
+   "gatehouse-lost-factor.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v79",
+  "question": "What changes for the old owner after a notebook has been given to another person?",
+  "relevant_docs": [
+   "trellis-ownership-transfer.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v80",
+  "question": "Customer cannot pass two-factor authentication because their security key broke. What proof do we need before resetting it?",
+  "relevant_docs": [
+   "gatehouse-lost-factor.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v81",
+  "question": "A company needs to give 200 auditors access for one month. Can the limit on outside users be raised temporarily?",
+  "relevant_docs": [
+   "trellis-guest-cap.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v82",
+  "question": "My new laptop asks me to approve it from another device before it opens my encrypted notebook, but I no longer have any other device.",
+  "relevant_docs": [
+   "cinder-replica-enrolment.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v83",
+  "question": "Customer has a shared notebook without an owner. People can still edit it but no one can manage it. How do we fix that?",
+  "relevant_docs": [
+   "trellis-orphaned-notebook.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v84",
+  "question": "Does restricting API access to our company network also block the desktop and web apps from elsewhere?",
+  "relevant_docs": [
+   "turnstile-ip-allowlist.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v85",
+  "question": "Employees who log in on different office PCs with roaming profiles get corrupted local notes every few days. How should IT deploy the app?",
+  "relevant_docs": [
+   "marmot-network-home.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v86",
+  "question": "Spell checking does nothing in the Windows app for Spanish.",
+  "relevant_docs": [
+   "quill-spellcheck-locale.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v87",
+  "question": "The text cursor jumps when a collaborator turns my paragraph into a bullet list. Is that fixed?",
+  "relevant_docs": [
+   "quill-caret-jump.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v88",
+  "question": "Someone rolled a shared note back by mistake while three people were typing in it. How do we return to the state before that?",
+  "relevant_docs": [
+   "almanac-restore-fork.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v89",
+  "question": "What is the safest moment to roll back a note that many people edit?",
+  "relevant_docs": [
+   "almanac-restore-fork.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v90",
+  "question": "Why does the app ask for my notebook passphrase every month although I unlock with my fingerprint?",
+  "relevant_docs": [
+   "cinder-biometric-unlock.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v91",
+  "question": "The app lets me open notes but will not save anything I type. There is a banner about storage.",
+  "relevant_docs": [
+   "marmot-low-disk-readonly.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v92",
+  "question": "Customer emptied nothing, but a note they deleted in spring is no longer in the trash. Where did it go?",
+  "relevant_docs": [
+   "almanac-tombstone-sweep.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v93",
+  "question": "How do we remove two-step verification for a user who is locked out?",
+  "relevant_docs": [
+   "gatehouse-lost-factor.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v94",
+  "question": "Customer's integration broke when the employee who had set it up left the company. How should they set it up to prevent that?",
+  "relevant_docs": [
+   "turnstile-pat-expiry.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v95",
+  "question": "Customer downgraded to the free plan and most of their shared links died. Will they come back if they upgrade again?",
+  "relevant_docs": [
+   "trellis-link-token.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v96",
+  "question": "I just wrote a note and search cannot find it. It shows up if I scroll to it by hand.",
+  "relevant_docs": [
+   "lantern-ingest-lag.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v97",
+  "question": "I told my bank the payment was fraud by mistake and now I cannot buy the subscription again with that card.",
+  "relevant_docs": [
+   "tollbooth-chargeback.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v98",
+  "question": "The desktop app misbehaves on Linux workstations where home directories are mounted over NFS. Is that supported?",
+  "relevant_docs": [
+   "marmot-network-home.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v99",
+  "question": "Customer revoked a colleague's access but the colleague kept reading notes for a while. How long can that last?",
+  "relevant_docs": [
+   "trellis-acl-cache.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v100",
+  "question": "Customer used fingerprint unlock for a year, it stopped working, and they do not remember the passphrase.",
+  "relevant_docs": [
+   "cinder-biometric-unlock.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v101",
+  "question": "How long does it take until text inside photos becomes searchable?",
+  "relevant_docs": [
+   "lantern-ocr-backlog.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v102",
+  "question": "I changed a word in a note but search still only finds it under the old word.",
+  "relevant_docs": [
+   "lantern-ingest-lag.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v103",
+  "question": "Until when will the first version of the API keep working?",
+  "relevant_docs": [
+   "turnstile-v1-sunset.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v104",
+  "question": "During a meeting our shared note showed a paragraph for me that my colleague did not have, then the note reloaded by itself.",
+  "relevant_docs": [
+   "quill-op-divergence.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v105",
+  "question": "I lost the phone with my authenticator app and I have no backup codes. How do I get into my account?",
+  "relevant_docs": [
+   "gatehouse-lost-factor.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v106",
+  "question": "Face ID no longer unlocks my encrypted notebook since I added a second face. It asks for the passphrase.",
+  "relevant_docs": [
+   "cinder-biometric-unlock.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v107",
+  "question": "I restored an old version of a shared note and my coworkers say the text they were writing vanished.",
+  "relevant_docs": [
+   "almanac-restore-fork.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v108",
+  "question": "API calls from our new cloud server are rejected, but the same token works from the office.",
+  "relevant_docs": [
+   "turnstile-ip-allowlist.md"
+  ],
+  "split": "held_out"
+ },
+ {
+  "id": "v109",
+  "question": "User subscribed through the iPhone App Store and asks us for a refund. Can we process it?",
+  "relevant_docs": [
+   "tollbooth-refund.md"
+  ],
+  "split": "trained"
+ },
+ {
+  "id": "v110",
+  "question": "Customer disputed our charge with their bank and now cannot use any paid features. What should we tell them?",
+  "relevant_docs": [
+   "tollbooth-chargeback.md"
+  ],
+  "split": "held_out"
+ }
+]

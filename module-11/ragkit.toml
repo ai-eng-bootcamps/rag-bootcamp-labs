@@ -1,0 +1,8 @@
+# ragkit.toml - the one model ragkit loads in this lab: Module 5's reranker,
+# used in Step 2. It runs on your machine, so this lab needs no API key.
+# The embedding model is loaded by the lab's own code (retrieval.py), because
+# Step 4 trains it.
+
+[reranker]
+type = "fastembed"
+model = "Xenova/ms-marco-MiniLM-L-6-v2"
